@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "db:seed": "node --env-file-if-exists=.env.local --import tsx src/db/seed.ts",
-    "build:seed": "esbuild src/db/seed.ts --bundle --platform=node --format=cjs --outfile=dist/seed.cjs --external:@node-rs/argon2 --external:pg-native --log-level=warning"
+    "build:seed": "esbuild src/db/seed.ts --bundle --platform=node --format=cjs --outfile=dist/seed.cjs --external:@node-rs/argon2 --external:pg-native --log-level=warning",
+    "test:integration": "vitest run --config vitest.integration.config.mts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

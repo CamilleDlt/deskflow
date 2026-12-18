@@ -11,6 +11,21 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Base PostgreSQL jetable pour les tests d'intégration.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: deskflow
+          POSTGRES_PASSWORD: deskflow
+          POSTGRES_DB: deskflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U deskflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -20,6 +35,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: postgres://deskflow:deskflow@localhost:5432/deskflow_test
       - run: npm run build
 
   image:
