@@ -65,3 +65,4 @@ refuse toute autre valeur.
 |---|---|
 | `0000_init` | Table `tickets` minimale du squelette |
 | `0001_fondations` | Les 9 tables et 4 types énumérés. Retouchée à la main : `tickets` est supprimée puis recréée (au lieu de 12 `ALTER TABLE`), car l'ajout de colonnes `NOT NULL` échouerait sur une table non vide. Les données de test du squelette sont abandonnées. |
+| `0002_login_attempts_ip` | Colonne `ip` (nullable) et index `(ip, attempted_at)` sur `login_attempts`, pour la limitation par IP. |

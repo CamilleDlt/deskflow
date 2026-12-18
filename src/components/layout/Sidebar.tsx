@@ -1,5 +1,5 @@
 // Contenu de la barre latérale : navigation, encart « Assistant IA »,
-// utilisateur connecté. Réutilisé tel quel dans le menu mobile.
+// utilisateur connecté et déconnexion. Réutilisé tel quel dans le menu mobile.
 import {
   ChartNoAxesColumn,
   Inbox,
@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ROLE_LABELS, type Role } from "@/domain/roles";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { NAV_SECTIONS, navForRole, type NavIcon } from "./nav";
 import { NavLink } from "./NavLink";
@@ -72,6 +73,7 @@ export function SidebarFooter({ user }: { user?: SidebarUser }) {
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
           </div>
+          <LogoutButton />
         </div>
       )}
     </div>
