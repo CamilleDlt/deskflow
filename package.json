@@ -7,10 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx src/db/seed.ts",
+    "build:seed": "esbuild src/db/seed.ts --bundle --platform=node --format=cjs --outfile=dist/seed.cjs --external:@node-rs/argon2 --external:pg-native --log-level=warning"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
     "next": "16.5.2",
     "pg": "^8.23.1",
     "react": "19.3.1",
@@ -23,9 +27,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

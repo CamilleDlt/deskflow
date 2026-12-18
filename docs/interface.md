@@ -1,0 +1,57 @@
+# Interface
+
+Les écrans suivent la maquette validée (`Maquette DeskFlow.pdf`).
+
+## Thème
+
+- **Tailwind CSS 4**, branché sur Turbopack par la règle `turbopack.rules`
+  de `next.config.ts`. Sans cette règle, les classes Tailwind sont ignorées.
+- Thème déclaré dans `src/app/globals.css` (`@theme`) : fond de page
+  `bg-page` (#f5f6fa), police de texte Inter (`font-sans`), police de titre
+  Plus Jakarta Sans (`font-display`).
+- Couleur d'accent : dégradé indigo-600 → violet-600 (palettes Tailwind).
+
+## Mise en page
+
+`AppShell` (`src/components/layout/`) entoure tous les écrans du groupe `(authenticated)` :
+
+- **ordinateur** (largeur ≥ 1024 px) : barre latérale fixe à gauche, avec la
+  navigation en deux sections (Support, Pilotage), l'encart « Assistant IA »
+  et l'utilisateur connecté ;
+- **téléphone** : barre du haut avec un menu dépliant (`<details>`), qui se
+  referme après un clic sur un lien.
+
+Les liens du menu sont décrits dans `nav.ts`, chacun avec son rôle minimal :
+
+| Lien | Adresse | Rôle minimal |
+|---|---|---|
+| Mes tickets | `/tickets` | EMPLOYEE |
+| Nouveau ticket | `/tickets/new` | EMPLOYEE |
+| File d'attente | `/queue` | AGENT |
+| Tableau de bord | `/dashboard` | ADMIN |
+| Administration | `/admin` | ADMIN |
+
+`navForRole(role)` filtre le menu ; sans rôle, tout est affiché (en attendant
+l'authentification). Masquer un lien est un confort : le serveur vérifie
+toujours les droits. Le lien actif est celui dont l'adresse est le plus long
+préfixe de la page courante (`activeHref`).
+
+`PageHeader` affiche le titre, le sous-titre et les actions de chaque écran.
+
+## Composants de base (`src/components/ui/`)
+
+| Composant | Usage |
+|---|---|
+| `Button`, `ButtonLink` | Variantes `primary`, `secondary`, `danger`, `ghost` ; tailles `sm`, `md`. `ButtonLink` est un lien Next.js stylé en bouton. |
+| `Chip` | Pastille colorée, avec ou sans point (`dot`). |
+| `Card`, `CardHeader`, `CardBody` | Bloc blanc arrondi, avec titre et action optionnels. |
+| `DataTable` | Tableau générique : colonnes décrites une fois, message si vide, classe par ligne (ex. retard), défilement horizontal sur téléphone. |
+| `Avatar` | Initiales dans une pastille ronde (`soft` ou `solid`). |
+
+Pastilles métier (`src/components/DomainChips.tsx`) :
+
+| Composant | Couleurs |
+|---|---|
+| `PriorityChip` | Basse gris, Normale bleu, Haute orange, Critique rouge |
+| `StatusChip` | Nouveau violet, En cours bleu, En attente ambre, Résolu vert, Clôturé gris |
+| `RoleChip` | Demandeur gris, Technicien indigo, Admin violet |
