@@ -13,7 +13,7 @@ Les écrans suivent la maquette validée (`Maquette DeskFlow.pdf`).
 
 ## Mise en page
 
-`AppShell` (`src/components/layout/`) entoure tous les écrans du groupe `(app)` :
+`AppShell` (`src/components/layout/`) entoure tous les écrans du groupe `(authenticated)` :
 
 - **ordinateur** (largeur ≥ 1024 px) : barre latérale fixe à gauche, avec la
   navigation en deux sections (Support, Pilotage), l'encart « Assistant IA »

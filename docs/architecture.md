@@ -16,7 +16,7 @@ Le code est rangé en trois couches. Chaque couche ne dépend que de celles du d
 src/
   app/                    routage Next.js : chaque dossier est une URL
     layout.tsx            layout racine : <html>, polices, métadonnées
-    (app)/                groupe des écrans connectés (absent de l'URL)
+    (authenticated)/      groupe des écrans connectés (absent de l'URL)
       layout.tsx          applique la mise en page commune (AppShell)
       page.tsx            page d'accueil « / »
     api/health/           GET /api/health : état de l'application et de la base
@@ -44,10 +44,18 @@ infra/                    Docker Compose, Caddy, scripts du VPS
 
 ## Groupes de routes
 
-Un dossier entre parenthèses, comme `(app)`, regroupe des pages sans apparaître
-dans l'URL : `src/app/(app)/tickets/page.tsx` répond à `/tickets`. Le groupe
-`(app)` donne la barre latérale à tous ses écrans ; la page de connexion sera
-placée dans `(auth)` pour en être exclue.
+Un dossier entre parenthèses regroupe des pages sans apparaître dans l'URL :
+`src/app/(authenticated)/tickets/page.tsx` répond à `/tickets`. Sans les
+parenthèses, le nom du dossier entrerait dans l'adresse (`/authenticated/tickets`).
+
+Next.js applique le `layout.tsx` d'un dossier à toutes ses pages. Le groupe sert
+donc à choisir quelles pages reçoivent la barre latérale :
+
+- `(authenticated)` : écrans des utilisateurs connectés, avec la barre latérale ;
+- `(public)` : écrans accessibles sans connexion (la page `/login`), sans barre latérale.
+
+Le nom du groupe ne protège rien : c'est `getCurrentUser()` (incrément 2) qui
+vérifie la session sur chaque page et chaque route API.
 
 ## Rôles
 
