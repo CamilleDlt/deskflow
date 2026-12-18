@@ -1,8 +1,10 @@
 // Layout des écrans connectés : barre latérale + en-tête.
-// À l'incrément 2, il lira l'utilisateur courant (getCurrentUser) pour
-// filtrer le menu selon son rôle ; pour l'instant, tout le menu est visible.
+// Vérifie la session en base (requirePageUser) avant d'afficher quoi que ce
+// soit, puis transmet l'utilisateur au menu, filtré selon son rôle.
 import { AppShell } from "@/components/layout/AppShell";
+import { requirePageUser } from "@/lib/auth/page-guards";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
-  return <AppShell>{children}</AppShell>;
+export default async function AuthenticatedLayout({ children }: LayoutProps<"/">) {
+  const user = await requirePageUser();
+  return <AppShell user={{ name: user.name, role: user.role }}>{children}</AppShell>;
 }
