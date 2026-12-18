@@ -1,0 +1,30 @@
+# Documentation DeskFlow
+
+DeskFlow est une application interne de support (helpdesk) : un employé déclare
+un incident, un technicien le traite, un administrateur pilote l'activité et
+les délais (SLA).
+
+Stack : Next.js 16 (App Router), PostgreSQL 17, Drizzle ORM, Tailwind CSS 4,
+Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
+
+## Fiches
+
+| Fiche | Contenu |
+|---|---|
+| [architecture.md](architecture.md) | Organisation du code en couches, arborescence |
+| [base-de-donnees.md](base-de-donnees.md) | Tables, types énumérés, règles des migrations |
+| [donnees-initiales.md](donnees-initiales.md) | Script seed, comptes de démonstration, lancement en production |
+| [interface.md](interface.md) | Thème visuel, mise en page, composants de base |
+| [exploitation.md](exploitation.md) | Déploiement, fichiers du VPS, commandes utiles |
+
+## Avancement
+
+| Incrément | État |
+|---|---|
+| 1. Fondations : schéma, seed, mise en page, composants | Livré |
+| 2. Authentification par session | À venir |
+| 3. Créer et suivre ses tickets | À venir |
+| 4. Détail et cycle de vie d'un ticket | À venir |
+| 5. File d'attente technicien | À venir |
+| 6. Administration et tableau de bord | À venir |
+| 7. Profil, jetons API et finitions | À venir |
