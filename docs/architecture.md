@@ -17,27 +17,37 @@ src/
   app/                    routage Next.js : chaque dossier est une URL
     layout.tsx            layout racine : <html>, polices, métadonnées
     (authenticated)/      groupe des écrans connectés (absent de l'URL)
-      layout.tsx          applique la mise en page commune (AppShell)
+      layout.tsx          vérifie la session, applique la mise en page (AppShell)
       page.tsx            page d'accueil « / »
+    (public)/login/       écran de connexion
     api/health/           GET /api/health : état de l'application et de la base
+    api/auth/             challenge, login, logout, me
+    api/users/            GET /api/users (ADMIN)
   domain/                 règles métier pures
     roles.ts              EMPLOYEE, AGENT, ADMIN et hasMinRole()
     priorities.ts         BASSE, NORMALE, HAUTE, CRITIQUE
     ticket-status.ts      statuts et machine à états canTransition()
     api-token-scopes.ts   READ, READ_WRITE
+    session-policy.ts     durée et prolongation des sessions
+    login-throttle.ts     limitation des tentatives de connexion
   db/
     schema.ts             les 9 tables
     index.ts              connexion (pool pg + Drizzle)
     migrate.ts            applique les migrations au démarrage
     seed.ts               données initiales
   lib/
-    auth/password.ts      hachage Argon2id
+    auth/                 mots de passe, jetons, sessions, cookie, captcha,
+                          limitation, gardes des routes et des pages
+    http/request.ts       IP du client, contrôle d'origine, redirection sûre
     initials.ts           initiales des avatars
   components/
     layout/               AppShell, Sidebar, NavLink, PageHeader, Logo, nav.ts
+    auth/                 LoginForm (avec le widget ALTCHA), LogoutButton
     ui/                   Button, Chip, Card, DataTable, Avatar
     DomainChips.tsx       pastilles priorité, statut, rôle
   instrumentation.ts      lancé au démarrage du serveur : migrations
+  proxy.ts                avant chaque page : redirige vers /login sans cookie
+tests/integration/        tests des routes API sur une vraie base
 drizzle/                  fichiers SQL des migrations et snapshots
 infra/                    Docker Compose, Caddy, scripts du VPS
 ```
@@ -54,8 +64,9 @@ donc à choisir quelles pages reçoivent la barre latérale :
 - `(authenticated)` : écrans des utilisateurs connectés, avec la barre latérale ;
 - `(public)` : écrans accessibles sans connexion (la page `/login`), sans barre latérale.
 
-Le nom du groupe ne protège rien : c'est `getCurrentUser()` (incrément 2) qui
-vérifie la session sur chaque page et chaque route API.
+Le nom du groupe ne protège rien : c'est le layout de `(authenticated)`, avec
+`requirePageUser()`, qui vérifie la session en base (voir
+[authentification.md](authentification.md)).
 
 ## Rôles
 
@@ -65,6 +76,12 @@ atteint le rôle minimal demandé : un ADMIN peut tout ce que peut un AGENT.
 
 ## Tests
 
-`npm test` lance Vitest sur les fichiers `*.test.ts`. Ils couvrent les règles
-pures : machine à états, hiérarchie des rôles, hachage des mots de passe,
-filtrage du menu par rôle, choix du lien actif, initiales.
+Deux niveaux, lancés tous les deux par la CI :
+
+- `npm test` : tests unitaires (`src/**/*.test.ts`), sans base de données. Ils
+  couvrent les règles pures : machine à états, rôles, mots de passe, jetons,
+  sessions, limitation, captcha, cookie, menu, initiales.
+- `npm run test:integration` : tests d'intégration (`tests/integration/`). Ils
+  appellent les vraies routes API sur une base PostgreSQL dédiée
+  (`deskflow_test`, créée et migrée automatiquement ; en CI, un service
+  PostgreSQL de GitHub Actions).

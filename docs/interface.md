@@ -17,7 +17,7 @@ Les écrans suivent la maquette validée (`Maquette DeskFlow.pdf`).
 
 - **ordinateur** (largeur ≥ 1024 px) : barre latérale fixe à gauche, avec la
   navigation en deux sections (Support, Pilotage), l'encart « Assistant IA »
-  et l'utilisateur connecté ;
+  et l'utilisateur connecté, avec le bouton de déconnexion ;
 - **téléphone** : barre du haut avec un menu dépliant (`<details>`), qui se
   referme après un clic sur un lien.
 
@@ -31,8 +31,7 @@ Les liens du menu sont décrits dans `nav.ts`, chacun avec son rôle minimal :
 | Tableau de bord | `/dashboard` | ADMIN |
 | Administration | `/admin` | ADMIN |
 
-`navForRole(role)` filtre le menu ; sans rôle, tout est affiché (en attendant
-l'authentification). Masquer un lien est un confort : le serveur vérifie
+`navForRole(role)` filtre le menu selon le rôle de l'utilisateur connecté. Masquer un lien est un confort : le serveur vérifie
 toujours les droits. Le lien actif est celui dont l'adresse est le plus long
 préfixe de la page courante (`activeHref`).
 
@@ -55,3 +54,20 @@ Pastilles métier (`src/components/DomainChips.tsx`) :
 | `PriorityChip` | Basse gris, Normale bleu, Haute orange, Critique rouge |
 | `StatusChip` | Nouveau violet, En cours bleu, En attente ambre, Résolu vert, Clôturé gris |
 | `RoleChip` | Demandeur gris, Technicien indigo, Admin violet |
+
+## Écran de connexion (`/login`)
+
+Écran 1 de la maquette, dans le groupe `(public)` : présentation de DeskFlow à
+gauche (masquée sur téléphone), formulaire à droite.
+
+- Le widget ALTCHA (« Je ne suis pas un robot », en français) est résolu au
+  moment de l'envoi ; l'utilisateur n'a rien à cocher.
+- Les comptes de démonstration sont listés ; un clic remplit le champ email.
+  Les mots de passe ne sont pas affichés.
+- Absents par rapport à la maquette : « Mot de passe oublié ? » (aucun email
+  n'est envoyé) et « Rester connecté » (la session dure toujours 7 jours).
+- Le formulaire désactive la validation HTML du navigateur (`noValidate`) : le
+  widget marque sa case comme invalide tant qu'elle n'est pas cochée, ce qui
+  bloquerait l'envoi. Le serveur vérifie les champs.
+- Après connexion, l'utilisateur revient sur la page demandée (`?next=`,
+  limité aux chemins internes).

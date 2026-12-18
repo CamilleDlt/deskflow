@@ -12,6 +12,7 @@ Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
 | Fiche | Contenu |
 |---|---|
 | [architecture.md](architecture.md) | Organisation du code en couches, arborescence |
+| [authentification.md](authentification.md) | Sessions, connexion, captcha, limitation, contrôle d'accès |
 | [base-de-donnees.md](base-de-donnees.md) | Tables, types énumérés, règles des migrations |
 | [donnees-initiales.md](donnees-initiales.md) | Script seed, comptes de démonstration, lancement en production |
 | [interface.md](interface.md) | Thème visuel, mise en page, composants de base |
@@ -22,7 +23,7 @@ Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
 | Incrément | État |
 |---|---|
 | 1. Fondations : schéma, seed, mise en page, composants | Livré |
-| 2. Authentification par session | À venir |
+| 2. Authentification par session | Livré |
 | 3. Créer et suivre ses tickets | À venir |
 | 4. Détail et cycle de vie d'un ticket | À venir |
 | 5. File d'attente technicien | À venir |
