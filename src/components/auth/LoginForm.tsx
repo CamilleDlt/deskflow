@@ -8,7 +8,7 @@
 // une nouvelle à chaque tentative.
 import type {} from "altcha/types/react";
 import type { WidgetMethods } from "altcha/types";
-import { ArrowRight, Lock, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +24,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const altchaRef = useRef<AltchaElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Le widget manipule le DOM : il n'est chargé que dans le navigateur.
   useEffect(() => {
@@ -95,11 +96,26 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           <input
             id="password"
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className={INPUT}
+            // pr-11 : place pour le bouton œil ; ::-ms-reveal : masque l'œil
+            // natif d'Edge, qui ferait doublon.
+            className={`${INPUT} pr-11 [&::-ms-reveal]:hidden`}
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword((shown) => !shown)}
+            aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-pressed={showPassword}
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            {showPassword ? (
+              <EyeOff className="size-4" aria-hidden="true" />
+            ) : (
+              <Eye className="size-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
 
