@@ -1,0 +1,2 @@
+# Les scripts shell tournent sur le VPS Linux : toujours en fins de ligne LF.
+*.sh text eol=lf
