@@ -4,6 +4,8 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://deskflow:${POSTGRES_PASSWORD}@db:5432/deskflow
+      # Secret de signature des défis du captcha ALTCHA
+      ALTCHA_HMAC_SECRET: ${ALTCHA_HMAC_SECRET}
     depends_on:
       db:
         condition: service_healthy
