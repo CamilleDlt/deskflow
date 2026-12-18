@@ -52,6 +52,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -lf ~/.ssh/id_ed25519
           echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
       - name: Déployer sur le VPS
-        run: ssh ubuntu@${{ secrets.VPS_HOST }} "/opt/deskflow/deploy.sh ${{ github.sha }}"
+        run: ssh -v ubuntu@${{ secrets.VPS_HOST }} "/opt/deskflow/deploy.sh ${{ github.sha }}"
