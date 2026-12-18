@@ -1,9 +1,10 @@
 // Sessions de connexion, stockées en base (table sessions).
 //
 // Cycle de vie :
-//   connexion   → createSession() + setSessionCookie()   (route POST /api/auth/login)
+//   connexion   → createSession() + cookie Set-Cookie     (POST /api/auth/login)
 //   chaque page → getCurrentUser() lit le cookie et valide la session en base
-//   déconnexion → invalidateSession() + deleteSessionCookie()
+//   route API   → getSessionFromRequest() fait de même à partir de la requête
+//   déconnexion → invalidateSession() + cookie effacé      (POST /api/auth/logout)
 //
 // Supprimer la ligne en base suffit à révoquer une session immédiatement,
 // ce qu'un JWT (jeton autonome, sans base) ne permet pas.
@@ -18,9 +19,8 @@ import {
   sessionExpiresAt,
   shouldRenewSession,
 } from "../../domain/session-policy";
+import { readCookie, SESSION_COOKIE } from "./cookie";
 import { generateToken, hashSecret, parseToken, verifySecret } from "./token";
-
-export const SESSION_COOKIE = "session_token";
 
 export type CurrentUser = { id: number; name: string; email: string; role: Role };
 
@@ -105,41 +105,22 @@ export async function invalidateUserSessions(userId: number): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Cookie (écriture possible seulement dans une route API ou une Server Function)
+// Lecture de la session courante
 // ---------------------------------------------------------------------------
 
-export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, token, {
-    httpOnly: true, // illisible par le JavaScript de la page (protège du vol par XSS)
-    secure: process.env.NODE_ENV === "production", // HTTPS uniquement en prod
-    sameSite: "lax", // non envoyé par les requêtes POST venant d'autres sites
-    path: "/",
-    expires: expiresAt,
-  });
+// Routes API : lit le cookie dans la requête. Le cookie est écrit par les routes
+// via l'en-tête Set-Cookie (voir cookie.ts), sans dépendre de cookies() de Next.js.
+export async function getSessionFromRequest(request: Request): Promise<ValidSession | null> {
+  const token = readCookie(request.headers.get("cookie"), SESSION_COOKIE);
+  return token ? validateSessionToken(token) : null;
 }
 
-export async function deleteSessionCookie(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Lecture de la session courante (pages, layouts, routes API)
-// ---------------------------------------------------------------------------
-
+// Pages et layouts : lit le cookie avec cookies() de Next.js.
 // cache() : si le layout et la page l'appellent pendant la même requête,
 // la base n'est interrogée qu'une fois.
 export const getCurrentSession = cache(async (): Promise<ValidSession | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  return validateSessionToken(token);
+  return token ? validateSessionToken(token) : null;
 });
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
