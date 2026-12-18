@@ -1,26 +1,14 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Thème DeskFlow, repris de la maquette.
+ * Couleurs d'accent : palettes indigo et violet de Tailwind (indigo-600 → violet-600).
+ * Polices : Inter pour le texte, Plus Jakarta Sans pour les titres (font-display).
+ * Les variables --font-inter et --font-jakarta sont posées par next/font
+ * dans src/app/layout.tsx, d'où « inline ».
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --color-page: #f5f6fa;
 }

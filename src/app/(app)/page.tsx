@@ -1,8 +1,10 @@
+import { PageHeader } from "@/components/layout/PageHeader";
+
 export default function Home() {
   return (
-    <main className="p-10">
-      <h1 className="text-3xl font-bold">DeskFlow</h1>
-      <p>Squelette en ligne. Le site arrive bientôt.</p>
-    </main>
+    <PageHeader
+      title="Bienvenue sur DeskFlow"
+      description="Le support interne, simple et suivi. Les écrans arrivent au fil des incréments."
+    />
   );
 }
