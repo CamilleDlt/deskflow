@@ -1,5 +1,5 @@
 // Écran 1 de la maquette : connexion.
-// À gauche, présentation de DeskFlow (masquée sur téléphone) ; à droite, le formulaire.
+// À gauche, présentation de DeskFlow centrée (masquée sur téléphone) ; à droite, le formulaire.
 import { Clock, History, Inbox, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -24,15 +24,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-indigo-900 via-indigo-600 to-violet-600 p-10 text-white lg:flex">
-        <div className="flex items-center gap-2.5">
+      <section className="relative hidden flex-col items-center justify-center overflow-hidden bg-linear-to-br from-indigo-900 via-indigo-600 to-violet-600 p-10 text-white lg:flex">
+        <div className="absolute top-10 left-10 flex items-center gap-2.5">
           <span className="flex size-10 items-center justify-center rounded-xl border border-white/25 bg-white/15">
             <Inbox className="size-5" aria-hidden="true" />
           </span>
           <span className="font-display text-xl font-bold tracking-tight">DeskFlow</span>
         </div>
 
-        <div className="max-w-md">
+        <div className="max-w-md text-center">
           <h1 className="font-display text-5xl leading-tight font-bold tracking-tight">
             Le support interne, simple et suivi.
           </h1>
@@ -40,7 +40,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Déclarez un incident en une minute, suivez son traitement et respectez les délais de
             résolution.
           </p>
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mx-auto mt-8 flex w-fit flex-col gap-3 text-left">
             {FEATURES.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm text-indigo-50">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-white/15">
@@ -51,8 +51,6 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             ))}
           </ul>
         </div>
-
-        <p className="text-xs text-indigo-200">Projet démo · Next.js, PostgreSQL, Docker</p>
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">

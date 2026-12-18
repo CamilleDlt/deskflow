@@ -15,12 +15,6 @@ import { Button } from "@/components/ui/Button";
 
 type AltchaElement = HTMLElement & WidgetMethods;
 
-const DEMO_ACCOUNTS = [
-  { label: "Demandeur", email: "client1@app-deskflow.fr" },
-  { label: "Technicien", email: "technicien@app-deskflow.fr" },
-  { label: "Admin", email: "admin@app-deskflow.fr" },
-];
-
 const INPUT =
   "w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm shadow-xs " +
   "placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none";
@@ -28,7 +22,6 @@ const INPUT =
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const altchaRef = useRef<AltchaElement>(null);
-  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -87,8 +80,6 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
             type="email"
             autoComplete="username"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
             placeholder="prenom.nom@app-deskflow.fr"
             className={INPUT}
           />
@@ -131,24 +122,6 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         {pending ? "Connexion…" : "Se connecter"}
         {!pending && <ArrowRight className="size-4" aria-hidden="true" />}
       </Button>
-
-      <div className="rounded-xl border border-dashed border-slate-300 px-4 py-3">
-        <p className="text-xs font-semibold">Comptes de démonstration</p>
-        <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-          {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.email}>
-              {account.label} :{" "}
-              <button
-                type="button"
-                onClick={() => setEmail(account.email)}
-                className="text-indigo-600 hover:underline"
-              >
-                {account.email}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
     </form>
   );
 }

@@ -57,15 +57,14 @@ Pastilles métier (`src/components/DomainChips.tsx`) :
 
 ## Écran de connexion (`/login`)
 
-Écran 1 de la maquette, dans le groupe `(public)` : présentation de DeskFlow à
-gauche (masquée sur téléphone), formulaire à droite.
+Écran 1 de la maquette, dans le groupe `(public)` : présentation de DeskFlow
+centrée à gauche (masquée sur téléphone), formulaire à droite.
 
 - Le widget ALTCHA (« Je ne suis pas un robot », en français) est résolu au
   moment de l'envoi ; l'utilisateur n'a rien à cocher.
-- Les comptes de démonstration sont listés ; un clic remplit le champ email.
-  Les mots de passe ne sont pas affichés.
 - Absents par rapport à la maquette : « Mot de passe oublié ? » (aucun email
-  n'est envoyé) et « Rester connecté » (la session dure toujours 7 jours).
+  n'est envoyé), « Rester connecté » (la session dure toujours 7 jours), la
+  liste des comptes de démonstration et la mention « Projet démo ».
 - Le formulaire désactive la validation HTML du navigateur (`noValidate`) : le
   widget marque sa case comme invalide tant qu'elle n'est pas cochée, ce qui
   bloquerait l'envoi. Le serveur vérifie les champs.
