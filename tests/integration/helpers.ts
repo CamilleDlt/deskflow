@@ -3,7 +3,7 @@ import { solveChallenge, type Challenge } from "altcha-lib";
 import { deriveKey } from "altcha-lib/algorithms/pbkdf2";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { categories, slaPolicies, users } from "@/db/schema";
 import type { Role } from "@/domain/roles";
 import { createCaptchaChallengeResponse } from "@/lib/auth/captcha";
 import { hashPassword } from "@/lib/auth/password";
@@ -19,10 +19,25 @@ export const ACCOUNTS = {
 
 export const passwordOf = (email: string) => `MDP${email}`;
 
-// Vide les tables puis recrée les comptes de test (« ancien » est désactivé).
+// Mêmes délais que le seed (minutes).
+export const SLA = {
+  CRITIQUE: { takeMinutes: 15, resolveMinutes: 240 },
+  HAUTE: { takeMinutes: 60, resolveMinutes: 480 },
+  NORMALE: { takeMinutes: 240, resolveMinutes: 2880 },
+  BASSE: { takeMinutes: 480, resolveMinutes: 7200 },
+} as const;
+
+// Vide les tables puis recrée les comptes de test (« ancien » est désactivé),
+// les 4 catégories (ids 1 à 4) et les politiques SLA.
 let hashes: Map<string, string> | null = null;
 export async function resetDatabase(): Promise<void> {
-  await db.execute(sql`TRUNCATE users, sessions, login_attempts RESTART IDENTITY CASCADE`);
+  await db.execute(
+    sql`TRUNCATE users, sessions, login_attempts, categories, sla_policies, tickets, comments, ticket_history RESTART IDENTITY CASCADE`,
+  );
+  await db.insert(categories).values(["Matériel", "Logiciel", "Accès", "Réseau"].map((name) => ({ name })));
+  await db.insert(slaPolicies).values(
+    Object.entries(SLA).map(([priority, delays]) => ({ priority: priority as keyof typeof SLA, ...delays })),
+  );
   if (!hashes) {
     hashes = new Map();
     for (const account of Object.values(ACCOUNTS)) {
