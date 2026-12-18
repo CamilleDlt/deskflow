@@ -10,3 +10,15 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   HAUTE: "Haute",
   CRITIQUE: "Critique",
 };
+
+// Aide au choix de la priorité, affichée sous chaque option du formulaire.
+export const PRIORITY_HINTS: Record<Priority, string> = {
+  BASSE: "Gêne mineure",
+  NORMALE: "Travail ralenti",
+  HAUTE: "Travail bloqué",
+  CRITIQUE: "Équipe bloquée",
+};
+
+export function isPriority(value: unknown): value is Priority {
+  return typeof value === "string" && (PRIORITIES as readonly string[]).includes(value);
+}
