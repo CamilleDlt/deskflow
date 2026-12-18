@@ -62,6 +62,8 @@ centrée à gauche (masquée sur téléphone), formulaire à droite.
 
 - Le widget ALTCHA (« Je ne suis pas un robot », en français) est résolu au
   moment de l'envoi ; l'utilisateur n'a rien à cocher.
+- Un bouton œil affiche ou masque le mot de passe (l'œil natif d'Edge est
+  masqué pour éviter le doublon).
 - Absents par rapport à la maquette : « Mot de passe oublié ? » (aucun email
   n'est envoyé), « Rester connecté » (la session dure toujours 7 jours), la
   liste des comptes de démonstration et la mention « Projet démo ».
