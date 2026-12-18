@@ -15,6 +15,13 @@
       "when": 1797610222422,
       "tag": "0001_fondations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797617935084,
+      "tag": "0002_login_attempts_ip",
+      "breakpoints": true
     }
   ]
 }

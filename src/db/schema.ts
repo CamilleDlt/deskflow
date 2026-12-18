@@ -59,17 +59,22 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_id_idx").on(t.userId)],
 );
 
-// Journal des tentatives de connexion, pour limiter la force brute
-// (5 échecs par email en 15 minutes).
+// Journal des tentatives de connexion, pour limiter la force brute :
+// 5 échecs par email et 20 échecs par adresse IP en 15 minutes.
 export const loginAttempts = pgTable(
   "login_attempts",
   {
     id: serial("id").primaryKey(),
     email: text("email").notNull(),
+    // Adresse IP du client (transmise par Caddy) ; null si inconnue.
+    ip: text("ip"),
     attemptedAt: timestamptz("attempted_at").notNull().defaultNow(),
     success: boolean("success").notNull(),
   },
-  (t) => [index("login_attempts_email_idx").on(t.email, t.attemptedAt)],
+  (t) => [
+    index("login_attempts_email_idx").on(t.email, t.attemptedAt),
+    index("login_attempts_ip_idx").on(t.ip, t.attemptedAt),
+  ],
 );
 
 // Jetons d'accès API (Authorization: Bearer), même principe de hash que les sessions.
