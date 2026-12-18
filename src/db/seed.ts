@@ -36,13 +36,32 @@ const DEMO_USERS: { name: string; email: string; role: Role }[] = [
   { name: "Client 3", email: "client3@app-deskflow.fr", role: "EMPLOYEE" },
 ];
 
-// Mot de passe de démo : « MDP » suivi de l'email.
-// Volontairement prévisible : ces comptes servent uniquement à la démonstration.
+// Mot de passe des comptes de démo.
+// - En développement : « MDP » suivi de l'email, volontairement prévisible.
+// - En production : SEED_PASSWORD, lu dans /opt/deskflow/.env sur le VPS
+//   (jamais dans Git). Le seed refuse de tourner sans lui, pour qu'aucun
+//   compte de prod n'ait un mot de passe déductible du code.
 export function demoPassword(email: string): string {
+  if (process.env.NODE_ENV === "production") {
+    const password = process.env.SEED_PASSWORD;
+    if (!password) {
+      throw new Error("SEED_PASSWORD est obligatoire en production");
+    }
+    return password;
+  }
   return `MDP${email}`;
 }
 
 async function seed() {
+  // Hash calculés en premier : sans SEED_PASSWORD en prod, on échoue
+  // avant d'avoir écrit quoi que ce soit en base.
+  const usersWithHash = await Promise.all(
+    DEMO_USERS.map(async (user) => ({
+      ...user,
+      passwordHash: await hashPassword(demoPassword(user.email)),
+    })),
+  );
+
   const insertedCategories = await db
     .insert(categories)
     .values(CATEGORIES)
@@ -57,12 +76,6 @@ async function seed() {
     .returning({ priority: slaPolicies.priority });
   console.log(`Politiques SLA : ${insertedPolicies.length} ajoutée(s)`);
 
-  const usersWithHash = await Promise.all(
-    DEMO_USERS.map(async (user) => ({
-      ...user,
-      passwordHash: await hashPassword(demoPassword(user.email)),
-    })),
-  );
   const insertedUsers = await db
     .insert(users)
     .values(usersWithHash)
