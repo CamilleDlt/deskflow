@@ -46,6 +46,8 @@ préfixe de la page courante (`activeHref`).
 | `Card`, `CardHeader`, `CardBody` | Bloc blanc arrondi, avec titre et action optionnels. |
 | `DataTable` | Tableau générique : colonnes décrites une fois, message si vide, classe par ligne (ex. retard), défilement horizontal sur téléphone. |
 | `Avatar` | Initiales dans une pastille ronde (`soft` ou `solid`). |
+| `FilterTabs`, `Pagination` | Onglets de filtre et pied de liste ; l'état vit dans l'URL. |
+| `Modal` | Fenêtre modale native (`<dialog>`) : focus piégé, fermeture par Échap. |
 
 Pastilles métier (`src/components/DomainChips.tsx`) :
 

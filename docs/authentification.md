@@ -59,6 +59,7 @@ jamais une protection : chaque page et chaque route vérifie elle-même.
 | `POST /api/auth/logout` | public | Supprime la session et efface le cookie |
 | `GET /api/auth/me` | connecté | Utilisateur courant |
 | `GET /api/users` | ADMIN | Liste des comptes (première route protégée par rôle) |
+| `POST /api/users`, `PATCH /api/users/:id` | ADMIN | Créer, modifier, désactiver un compte (voir [administration.md](administration.md)) |
 
 ## Captcha ALTCHA
 
