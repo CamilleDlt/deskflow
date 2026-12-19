@@ -20,3 +20,33 @@ export function formatDuration(minutes: number): string {
   const rest = minutes % 60;
   return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")}`;
 }
+
+// ---------------------------------------------------------------------------
+// Suivi de l'échéance (carte « Échéance SLA » du détail d'un ticket)
+// ---------------------------------------------------------------------------
+
+export type SlaState =
+  // Ticket ouvert : part du délai consommée (0 à 1) et minutes restantes (négatif = retard).
+  | { kind: "running"; ratio: number; remainingMinutes: number }
+  // Ticket résolu : délai tenu ou non.
+  | { kind: "done"; met: boolean };
+
+export function slaState(
+  ticket: { createdAt: Date; slaDueAt: Date; resolvedAt: Date | null },
+  now: Date = new Date(),
+): SlaState {
+  if (ticket.resolvedAt) return { kind: "done", met: ticket.resolvedAt <= ticket.slaDueAt };
+  const total = ticket.slaDueAt.getTime() - ticket.createdAt.getTime();
+  const elapsed = now.getTime() - ticket.createdAt.getTime();
+  return {
+    kind: "running",
+    ratio: total > 0 ? Math.min(1, Math.max(0, elapsed / total)) : 1,
+    remainingMinutes: Math.floor((ticket.slaDueAt.getTime() - now.getTime()) / 60_000),
+  };
+}
+
+// « Reste 3 h 20 », « Reste 12 min », « En retard de 1 h 05 ».
+export function formatRemaining(remainingMinutes: number): string {
+  if (remainingMinutes < 0) return `En retard de ${formatDuration(-remainingMinutes)}`;
+  return `Reste ${formatDuration(remainingMinutes)}`;
+}
