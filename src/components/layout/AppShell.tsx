@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import { Logo } from "./Logo";
 import { SidebarFooter, SidebarNav, type SidebarUser } from "./Sidebar";
 
-type AppShellProps = { user?: SidebarUser; children: ReactNode };
+type AppShellProps = { user?: SidebarUser; badges?: Record<string, number>; children: ReactNode };
 
-export function AppShell({ user, children }: AppShellProps) {
+export function AppShell({ user, badges, children }: AppShellProps) {
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-200 bg-white px-4 py-5 lg:flex">
@@ -16,7 +16,7 @@ export function AppShell({ user, children }: AppShellProps) {
           <div className="px-2">
             <Logo />
           </div>
-          <SidebarNav role={user?.role} />
+          <SidebarNav role={user?.role} badges={badges} />
         </div>
         <SidebarFooter user={user} />
       </aside>
@@ -31,7 +31,7 @@ export function AppShell({ user, children }: AppShellProps) {
             </span>
           </summary>
           <div className="flex flex-col gap-6 px-4 pb-5">
-            <SidebarNav role={user?.role} />
+            <SidebarNav role={user?.role} badges={badges} />
             <SidebarFooter user={user} />
           </div>
         </details>

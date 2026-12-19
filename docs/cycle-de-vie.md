@@ -21,7 +21,11 @@ transition ni de message.
 
 Effets d'une transition :
 
-- vers **En cours** sans technicien : le technicien qui agit se l'attribue ;
+- vers **En cours** sans technicien : le technicien qui agit se l'attribue
+  (l'historique note « Assigné à … ») ;
+- vers **En attente** : le délai SLA est mis en pause ; à la reprise,
+  l'échéance est repoussée de la durée de la pause (voir
+  [file-attente.md](file-attente.md)) ;
 - vers **Résolu** : `resolved_at` = maintenant ; une réouverture le remet à null ;
 - chaque transition ajoute une ligne à `ticket_history` (ancien statut, nouveau
   statut, auteur, date) et met à jour `updated_at`.
@@ -62,19 +66,16 @@ description, les échanges et la zone de réponse. À droite :
   délai, rouge « En retard de… » après l'échéance) et barre de progression ;
   une fois résolu, « Délai respecté » ou « Délai dépassé ».
 - **Détails** : demandeur, technicien, catégorie, date de création.
-- **Historique** : création puis chaque changement de statut, du plus récent
-  au plus ancien.
+- **Historique** : création, attributions et changements de statut, du plus
+  récent au plus ancien.
 
 Pour un ticket résolu, le demandeur voit jusqu'à quand il peut le rouvrir.
 Les titres de la liste « Mes tickets » mènent à cet écran.
 
 ## Limites connues
 
-- Le délai SLA court aussi pendant « En attente » (pas de pause).
-- L'historique ne trace que les statuts : l'attribution à un technicien n'y
-  figure pas comme événement séparé.
-- Les techniciens n'ont pas encore de liste de tous les tickets : c'est la
-  file d'attente de l'incrément 5.
+- Un technicien ne peut pas céder un ticket à un collègue : l'attribution se
+  fait seulement à soi-même (« M'assigner », « Prendre en charge »).
 
 ## Routes
 

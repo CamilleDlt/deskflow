@@ -27,7 +27,8 @@ const ALL_HREFS = NAV_SECTIONS.flatMap((s) => s.items.map((i) => i.href));
 
 export type SidebarUser = { name: string; role: Role };
 
-export function SidebarNav({ role }: { role?: Role }) {
+// badges : pastille chiffrée par adresse (ex. retards sur « File d'attente »).
+export function SidebarNav({ role, badges = {} }: { role?: Role; badges?: Record<string, number> }) {
   return (
     <nav aria-label="Navigation principale" className="flex flex-col gap-6">
       {navForRole(role).map((section) => (
@@ -43,6 +44,12 @@ export function SidebarNav({ role }: { role?: Role }) {
                   <NavLink href={item.href} allHrefs={ALL_HREFS}>
                     <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                     {item.label}
+                    {badges[item.href] ? (
+                      <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">
+                        {badges[item.href]}
+                        <span className="sr-only"> en retard</span>
+                      </span>
+                    ) : null}
                   </NavLink>
                 </li>
               );

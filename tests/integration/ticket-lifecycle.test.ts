@@ -73,7 +73,7 @@ describe("GET /api/tickets/:id", () => {
 
   it("un technicien voit le ticket et peut le prendre en charge", async () => {
     const { ticket } = await (await get(agent)).json();
-    expect(ticket.can).toEqual({ transitions: ["EN_COURS"], comment: true, writeInternal: true });
+    expect(ticket.can).toEqual({ transitions: ["EN_COURS"], assign: true, comment: true, writeInternal: true });
   });
 
   it("répond 401 sans session", async () => {
@@ -147,6 +147,7 @@ describe("POST /api/tickets/:id/transition", () => {
     const history = await db.select().from(ticketHistory).where(eq(ticketHistory.ticketId, ticketId));
     expect(history.map((h) => `${h.fromStatus}→${h.toStatus}`)).toEqual([
       "null→NOUVEAU",
+      "NOUVEAU→NOUVEAU", // attribution au technicien qui prend en charge
       "NOUVEAU→EN_COURS",
       "EN_COURS→EN_ATTENTE",
       "EN_ATTENTE→EN_COURS",

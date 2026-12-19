@@ -18,15 +18,18 @@ src/
     layout.tsx            layout racine : <html>, polices, métadonnées
     (authenticated)/      groupe des écrans connectés (absent de l'URL)
       layout.tsx          vérifie la session, applique la mise en page (AppShell)
-      page.tsx            page d'accueil « / »
+      page.tsx            « / » : renvoie vers la file d'attente (technicien)
+                          ou « Mes tickets » (demandeur)
       tickets/            « Mes tickets », « Nouveau ticket » (tickets/new),
                           détail d'un ticket (tickets/[id])
+      queue/              « File d'attente » des techniciens
     (public)/login/       écran de connexion
     api/health/           GET /api/health : état de l'application et de la base
     api/auth/             challenge, login, logout, me
     api/users/            GET /api/users (ADMIN)
     api/tickets/          GET et POST /api/tickets ; [id]/ : détail,
-                          transition, comments
+                          transition, comments, assign
+    api/queue/            GET /api/queue (AGENT et ADMIN)
     not-found.tsx         page 404 en français
   domain/                 règles métier pures
     roles.ts              EMPLOYEE, AGENT, ADMIN et hasMinRole()
@@ -35,10 +38,12 @@ src/
     api-token-scopes.ts   READ, READ_WRITE
     session-policy.ts     durée et prolongation des sessions
     login-throttle.ts     limitation des tentatives de connexion
-    sla.ts                échéance SLA, durées lisibles
+    sla.ts                échéance SLA, pause, retard, durées lisibles
     ticket-input.ts       validation d'un ticket, filtres, pagination
     ticket-access.ts      qui voit quels tickets
-    ticket-workflow.ts    qui change quel statut, notes internes, réouverture
+    ticket-workflow.ts    qui change quel statut, attribution, notes internes,
+                          réouverture
+    queue.ts              filtres et ordre de la file d'attente
   db/
     schema.ts             les 9 tables
     index.ts              connexion (pool pg + Drizzle)
@@ -49,15 +54,18 @@ src/
                           limitation, gardes des routes et des pages
     http/request.ts       IP du client, contrôle d'origine, redirection sûre
     tickets.ts            requêtes sur les tickets : création, liste
-    ticket-detail.ts      détail, changement de statut, commentaires
+    ticket-detail.ts      détail, changement de statut, attribution,
+                          commentaires
+    queue.ts              requêtes de la file d'attente et compteurs
     format-date.ts        dates relatives en français (heure de Paris)
     initials.ts           initiales des avatars
   components/
     layout/               AppShell, Sidebar, NavLink, PageHeader, Logo, nav.ts
     auth/                 LoginForm (avec le widget ALTCHA), LogoutButton
     tickets/              NewTicketForm, StatCard, TransitionButtons,
-                          CommentComposer
-    ui/                   Button, Chip, Card, DataTable, Avatar
+                          CommentComposer, AssignButton
+    ui/                   Button, Chip, Card, DataTable, Avatar, FilterTabs,
+                          Pagination, AutoSubmitSelect
     DomainChips.tsx       pastilles priorité, statut, rôle
   instrumentation.ts      lancé au démarrage du serveur : migrations
   proxy.ts                avant chaque page : redirige vers /login sans cookie

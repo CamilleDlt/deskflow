@@ -1,14 +1,10 @@
-import { PageHeader } from "@/components/layout/PageHeader";
-import { getCurrentUser } from "@/lib/auth/session";
+// Accueil : chacun arrive sur son écran de travail.
+// Technicien et administrateur : la file d'attente ; demandeur : ses tickets.
+import { redirect } from "next/navigation";
+import { hasMinRole } from "@/domain/roles";
+import { requirePageUser } from "@/lib/auth/page-guards";
 
 export default async function Home() {
-  // Déjà vérifié par le layout ; cache() évite une seconde requête en base.
-  const user = await getCurrentUser();
-  const firstName = user?.name.split(" ")[0];
-  return (
-    <PageHeader
-      title={`Bienvenue${firstName ? `, ${firstName}` : ""}`}
-      description="Le support interne, simple et suivi. Les écrans arrivent au fil des incréments."
-    />
-  );
+  const user = await requirePageUser();
+  redirect(hasMinRole(user.role, "AGENT") ? "/queue" : "/tickets");
 }

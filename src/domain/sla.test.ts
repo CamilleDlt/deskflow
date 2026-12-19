@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSlaDueAt, formatDuration, formatRemaining, slaState } from "./sla";
+import { computeSlaDueAt, formatDuration, formatRemaining, isLate, slaDueAfterPause, slaState } from "./sla";
 
 describe("computeSlaDueAt", () => {
   const created = new Date("2027-01-04T09:00:00Z");
@@ -67,7 +67,52 @@ describe("formatRemaining", () => {
     [200, "Reste 3 h 20"],
     [12, "Reste 12 min"],
     [-65, "En retard de 1 h 05"],
+    [30 * 60, "Reste 30 h"],
+    [120 * 60 - 1, "Reste 4 j"],
+    [-3 * 24 * 60 - 10, "En retard de 3 j"],
   ])("%i min → %s", (minutes, expected) => {
     expect(formatRemaining(minutes)).toBe(expected);
+  });
+});
+
+describe("pause du délai (ticket en attente)", () => {
+  const createdAt = new Date("2027-01-04T08:00:00Z");
+  const slaDueAt = new Date("2027-01-04T16:00:00Z");
+  const pausedAt = new Date("2027-01-04T10:00:00Z");
+
+  it("slaState fige le temps restant au début de la pause", () => {
+    const later = new Date("2027-01-05T09:00:00Z");
+    expect(slaState({ createdAt, slaDueAt, resolvedAt: null, slaPausedAt: pausedAt }, later)).toEqual({
+      kind: "paused",
+      ratio: 0.25,
+      remainingMinutes: 360,
+    });
+  });
+
+  it("la reprise repousse l'échéance de la durée de la pause", () => {
+    const resumed = new Date("2027-01-04T13:30:00Z"); // 3 h 30 de pause
+    expect(slaDueAfterPause(slaDueAt, pausedAt, resumed).toISOString()).toBe("2027-01-04T19:30:00.000Z");
+  });
+
+  it("une horloge incohérente ne raccourcit jamais l'échéance", () => {
+    expect(slaDueAfterPause(slaDueAt, pausedAt, new Date("2027-01-04T09:00:00Z"))).toEqual(slaDueAt);
+  });
+});
+
+describe("isLate", () => {
+  const now = new Date("2027-01-04T17:00:00Z");
+  const past = new Date("2027-01-04T16:00:00Z");
+  const future = new Date("2027-01-04T18:00:00Z");
+
+  it("échéance passée sur un ticket ouvert : en retard", () => {
+    expect(isLate({ status: "EN_COURS", slaDueAt: past, slaPausedAt: null }, now)).toBe(true);
+    expect(isLate({ status: "NOUVEAU", slaDueAt: past, slaPausedAt: null }, now)).toBe(true);
+  });
+
+  it("pas en retard : échéance à venir, délai en pause, ticket résolu ou clôturé", () => {
+    expect(isLate({ status: "EN_COURS", slaDueAt: future, slaPausedAt: null }, now)).toBe(false);
+    expect(isLate({ status: "EN_ATTENTE", slaDueAt: past, slaPausedAt: past }, now)).toBe(false);
+    expect(isLate({ status: "RESOLU", slaDueAt: past, slaPausedAt: null }, now)).toBe(false);
+    expect(isLate({ status: "CLOTURE", slaDueAt: past, slaPausedAt: null }, now)).toBe(false);
   });
 });
