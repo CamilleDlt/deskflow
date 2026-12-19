@@ -2,18 +2,19 @@
 // À gauche : description, échanges et zone de réponse. À droite : échéance
 // SLA, détails, historique. En haut : les changements de statut permis.
 // Un ticket invisible pour l'utilisateur donne une page 404.
-import { ArrowRight, CircleCheck, Lock, Plus, type LucideIcon } from "lucide-react";
+import { ArrowRight, CircleCheck, Lock, Pause, Plus, UserRound, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PriorityChip, StatusChip } from "@/components/DomainChips";
+import { AssignButton } from "@/components/tickets/AssignButton";
 import { CommentComposer } from "@/components/tickets/CommentComposer";
 import { TransitionButtons } from "@/components/tickets/TransitionButtons";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { PRIORITY_LABELS } from "@/domain/priorities";
-import { ROLE_LABELS } from "@/domain/roles";
+import { hasMinRole, ROLE_LABELS } from "@/domain/roles";
 import { formatRemaining, slaState } from "@/domain/sla";
 import { parseTicketId, ticketNumber } from "@/domain/ticket-input";
 import { TICKET_STATUS_LABELS } from "@/domain/ticket-status";
@@ -35,13 +36,18 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
   if (!ticket) notFound();
 
   const isRequester = ticket.requester.id === user.id;
+  // Un technicien vient de la file d'attente, un demandeur de « Mes tickets ».
+  const backLink =
+    !isRequester && hasMinRole(user.role, "AGENT")
+      ? { href: "/queue", label: "File d'attente" }
+      : { href: "/tickets", label: "Mes tickets" };
   const deadline = ticket.status === "RESOLU" && ticket.resolvedAt ? reopenDeadline(ticket.resolvedAt) : null;
 
   return (
     <>
       <nav aria-label="Fil d'Ariane" className="mb-3 text-sm text-slate-500">
-        <Link href="/tickets" className="text-indigo-600 hover:underline">
-          {isRequester ? "Mes tickets" : "Tickets"}
+        <Link href={backLink.href} className="text-indigo-600 hover:underline">
+          {backLink.label}
         </Link>
         <span aria-hidden="true"> / </span>
         <span>{ticketNumber(ticket.id)}</span>
@@ -57,7 +63,10 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{ticket.title}</h1>
         </div>
-        <TransitionButtons ticketId={ticket.id} status={ticket.status} transitions={ticket.can.transitions} />
+        <div className="flex flex-wrap items-start gap-3 lg:justify-end">
+          {ticket.can.assign && <AssignButton ticketId={ticket.id} />}
+          <TransitionButtons ticketId={ticket.id} status={ticket.status} transitions={ticket.can.transitions} />
+        </div>
       </header>
 
       {isRequester && deadline && (
@@ -148,7 +157,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
             <h2 className="mb-3 font-display text-base font-semibold">Historique</h2>
             <ol className="flex flex-col gap-4">
               {ticket.history.map((event) => {
-                const { icon: Icon, tone } = historyLook(event.fromStatus, event.toStatus);
+                const { icon: Icon, tone } = historyLook(event.fromStatus, event.toStatus, event.assignedTo !== null);
                 return (
                   <li key={event.id} className="flex gap-3">
                     <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${tone}`}>
@@ -156,9 +165,11 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
                     </span>
                     <div className="text-sm">
                       <p className="font-semibold">
-                        {event.fromStatus === null
-                          ? `Ticket créé, priorité ${PRIORITY_LABELS[ticket.priority]}`
-                          : `Statut : ${TICKET_STATUS_LABELS[event.fromStatus]} → ${TICKET_STATUS_LABELS[event.toStatus]}`}
+                        {event.assignedTo
+                          ? `Assigné à ${event.assignedTo.name}`
+                          : event.fromStatus === null
+                            ? `Ticket créé, priorité ${PRIORITY_LABELS[ticket.priority]}`
+                            : `Statut : ${TICKET_STATUS_LABELS[event.fromStatus]} → ${TICKET_STATUS_LABELS[event.toStatus]}`}
                       </p>
                       <p className="text-xs text-slate-500">
                         {event.author.name} · {formatDayTime(event.createdAt, now)}
@@ -189,17 +200,26 @@ function SlaCard({ ticket, now }: { ticket: TicketDetail; now: Date }) {
           >
             {formatRemaining(state.remainingMinutes)}
           </span>
+        ) : state.kind === "paused" ? (
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500">
+            <Pause className="size-3.5" aria-hidden="true" />
+            En pause
+          </span>
         ) : (
           <span className={`text-sm font-semibold ${state.met ? "text-green-600" : "text-red-600"}`}>
             {state.met ? "Délai respecté" : "Délai dépassé"}
           </span>
         )}
       </div>
-      {state.kind === "running" && (
+      {state.kind !== "done" && (
         <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
           <div
             className={`h-full rounded-full ${
-              state.remainingMinutes < 0 ? "bg-red-500" : "bg-linear-to-r from-indigo-600 via-violet-600 to-orange-500"
+              state.kind === "paused"
+                ? "bg-slate-300"
+                : state.remainingMinutes < 0
+                  ? "bg-red-500"
+                  : "bg-linear-to-r from-indigo-600 via-violet-600 to-orange-500"
             }`}
             style={{ width: `${Math.round(state.ratio * 100)}%` }}
           />
@@ -210,9 +230,16 @@ function SlaCard({ ticket, now }: { ticket: TicketDetail; now: Date }) {
         <span>
           {ticket.resolvedAt
             ? `Résolu ${formatDayTime(ticket.resolvedAt, now)}`
-            : `Échéance ${formatDayTime(ticket.slaDueAt, now)}`}
+            : state.kind === "paused"
+              ? `${formatRemaining(state.remainingMinutes)} à la reprise`
+              : `Échéance ${formatDayTime(ticket.slaDueAt, now)}`}
         </span>
       </div>
+      {state.kind === "paused" && (
+        <p className="mt-2 text-xs text-slate-500">
+          Délai suspendu : le ticket attend une réponse du demandeur.
+        </p>
+      )}
     </Card>
   );
 }
@@ -235,7 +262,8 @@ function PersonName({ person }: { person: Person }) {
   );
 }
 
-function historyLook(from: string | null, to: string): { icon: LucideIcon; tone: string } {
+function historyLook(from: string | null, to: string, assignment: boolean): { icon: LucideIcon; tone: string } {
+  if (assignment) return { icon: UserRound, tone: "bg-violet-50 text-violet-600" };
   if (from === null) return { icon: Plus, tone: "bg-indigo-50 text-indigo-600" };
   if (to === "RESOLU" || to === "CLOTURE") return { icon: CircleCheck, tone: "bg-green-50 text-green-600" };
   return { icon: ArrowRight, tone: "bg-indigo-50 text-indigo-600" };

@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DataTable } from "@/components/ui/DataTable";
+import { FilterTabs } from "@/components/ui/FilterTabs";
+import { Pagination } from "@/components/ui/Pagination";
 import { pageCount, parseTicketListQuery, ticketNumber } from "@/domain/ticket-input";
 import { TICKET_STATUS_LABELS, TICKET_STATUSES, type TicketStatus } from "@/domain/ticket-status";
 import { requirePageUser } from "@/lib/auth/page-guards";
@@ -81,30 +83,18 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/ticket
       </div>
 
       <Card>
-        <nav aria-label="Filtrer par statut" className="flex gap-1 overflow-x-auto px-3 py-3">
-          {tabs.map((tab) => {
-            const active = tab.status === query.status;
-            return (
-              <Link
-                key={tab.label}
-                href={href(tab.status)}
-                aria-current={active ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                  active
-                    ? "bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {tab.label}
-                <span
-                  className={`rounded-md px-1.5 text-xs ${active ? "bg-white/25" : "bg-slate-100 text-slate-500"}`}
-                >
-                  {tab.count}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="px-3 py-3">
+          <FilterTabs
+            label="Filtrer par statut"
+            tabs={tabs.map((tab) => ({
+              key: tab.label,
+              label: tab.label,
+              href: href(tab.status),
+              count: tab.count,
+              active: tab.status === query.status,
+            }))}
+          />
+        </div>
 
         <DataTable<TicketListItem>
           rows={list.items}
@@ -164,37 +154,15 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/ticket
           ]}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-4">
-          <p className="text-sm text-slate-500">
-            {list.items.length} ticket{list.items.length > 1 ? "s" : ""} sur {list.total}
-            {pages > 1 && ` · page ${Math.min(query.page, pages)} sur ${pages}`}
-          </p>
-          <div className="flex gap-2">
-            <PageLink href={href(query.status, query.page - 1)} disabled={query.page <= 1}>
-              Précédent
-            </PageLink>
-            <PageLink href={href(query.status, query.page + 1)} disabled={query.page >= pages}>
-              Suivant
-            </PageLink>
-          </div>
-        </div>
+        <Pagination
+          shown={list.items.length}
+          total={list.total}
+          page={query.page}
+          pages={pages}
+          hrefFor={(page) => href(query.status, page)}
+        />
       </Card>
     </>
   );
 }
 
-function PageLink({ href, disabled, children }: { href: string; disabled: boolean; children: string }) {
-  const classes = "rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold";
-  if (disabled) {
-    return (
-      <span aria-disabled="true" className={`${classes} cursor-not-allowed text-slate-300`}>
-        {children}
-      </span>
-    );
-  }
-  return (
-    <Link href={href} className={`${classes} text-slate-800 hover:bg-slate-50`}>
-      {children}
-    </Link>
-  );
-}
