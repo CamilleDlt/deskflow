@@ -124,7 +124,7 @@ describe("contrôle d'accès par rôle (GET /api/users, réservé ADMIN)", () =>
     const response = await listUsers(makeRequest("/api/users", { cookie }), undefined);
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body.users).toHaveLength(4);
+    expect(body.users).toHaveLength(5);
     expect(body.users[0]).not.toHaveProperty("passwordHash");
   });
 

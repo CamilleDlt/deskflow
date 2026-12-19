@@ -19,10 +19,15 @@ src/
     (authenticated)/      groupe des écrans connectés (absent de l'URL)
       layout.tsx          vérifie la session, applique la mise en page (AppShell)
       page.tsx            page d'accueil « / »
+      tickets/            « Mes tickets », « Nouveau ticket » (tickets/new),
+                          détail d'un ticket (tickets/[id])
     (public)/login/       écran de connexion
     api/health/           GET /api/health : état de l'application et de la base
     api/auth/             challenge, login, logout, me
     api/users/            GET /api/users (ADMIN)
+    api/tickets/          GET et POST /api/tickets ; [id]/ : détail,
+                          transition, comments
+    not-found.tsx         page 404 en français
   domain/                 règles métier pures
     roles.ts              EMPLOYEE, AGENT, ADMIN et hasMinRole()
     priorities.ts         BASSE, NORMALE, HAUTE, CRITIQUE
@@ -30,6 +35,10 @@ src/
     api-token-scopes.ts   READ, READ_WRITE
     session-policy.ts     durée et prolongation des sessions
     login-throttle.ts     limitation des tentatives de connexion
+    sla.ts                échéance SLA, durées lisibles
+    ticket-input.ts       validation d'un ticket, filtres, pagination
+    ticket-access.ts      qui voit quels tickets
+    ticket-workflow.ts    qui change quel statut, notes internes, réouverture
   db/
     schema.ts             les 9 tables
     index.ts              connexion (pool pg + Drizzle)
@@ -39,10 +48,15 @@ src/
     auth/                 mots de passe, jetons, sessions, cookie, captcha,
                           limitation, gardes des routes et des pages
     http/request.ts       IP du client, contrôle d'origine, redirection sûre
+    tickets.ts            requêtes sur les tickets : création, liste
+    ticket-detail.ts      détail, changement de statut, commentaires
+    format-date.ts        dates relatives en français (heure de Paris)
     initials.ts           initiales des avatars
   components/
     layout/               AppShell, Sidebar, NavLink, PageHeader, Logo, nav.ts
     auth/                 LoginForm (avec le widget ALTCHA), LogoutButton
+    tickets/              NewTicketForm, StatCard, TransitionButtons,
+                          CommentComposer
     ui/                   Button, Chip, Card, DataTable, Avatar
     DomainChips.tsx       pastilles priorité, statut, rôle
   instrumentation.ts      lancé au démarrage du serveur : migrations
