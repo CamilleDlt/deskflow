@@ -63,8 +63,6 @@ L'écran affiche aussi :
 
 - Pas de recherche ni de cloche de notifications (hors périmètre du MVP).
 - Pas de pièce jointe : fonction bonus.
-- Une ligne de la liste ne s'ouvre pas encore : le détail d'un ticket arrive à
-  l'incrément 4.
 
 ## Fichiers
 
