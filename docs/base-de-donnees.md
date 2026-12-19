@@ -14,9 +14,9 @@ PostgreSQL). Toutes les dates sont en `timestamptz` (avec fuseau horaire).
 | `api_tokens` | Jetons d'accès API | `user_id`, `name`, `scope`, `secret_hash`, `last_used_at` |
 | `categories` | Catégories de tickets | `name` (unique), `description` |
 | `sla_policies` | Délais par priorité | `priority` (clé), `take_minutes`, `resolve_minutes` |
-| `tickets` | Tickets | `title`, `description`, `priority`, `status`, `category_id`, `requester_id`, `assignee_id`, `sla_due_at`, `resolved_at` |
+| `tickets` | Tickets | `title`, `description`, `priority`, `status`, `category_id`, `requester_id`, `assignee_id`, `sla_due_at`, `sla_paused_at` (début de la pause, null hors « En attente »), `resolved_at` |
 | `comments` | Commentaires et notes internes | `ticket_id`, `author_id`, `body`, `internal` |
-| `ticket_history` | Changements de statut | `ticket_id`, `from_status` (null à la création), `to_status`, `author_id` |
+| `ticket_history` | Changements de statut et attributions | `ticket_id`, `from_status` (null à la création), `to_status`, `assigned_to_id` (rempli pour « Assigné à … », statut inchangé), `author_id` |
 
 Suppression d'une ligne référencée :
 - supprimer un utilisateur supprime ses sessions et jetons (`cascade`) ;
@@ -66,3 +66,4 @@ refuse toute autre valeur.
 | `0000_init` | Table `tickets` minimale du squelette |
 | `0001_fondations` | Les 9 tables et 4 types énumérés. Retouchée à la main : `tickets` est supprimée puis recréée (au lieu de 12 `ALTER TABLE`), car l'ajout de colonnes `NOT NULL` échouerait sur une table non vide. Les données de test du squelette sont abandonnées. |
 | `0002_login_attempts_ip` | Colonne `ip` (nullable) et index `(ip, attempted_at)` sur `login_attempts`, pour la limitation par IP. |
+| `0003_sla_pause_assignment` | `tickets.sla_paused_at` (pause du délai SLA) et `ticket_history.assigned_to_id` (événements d'attribution). Deux colonnes nullables : rien à remplir sur les données existantes. |
