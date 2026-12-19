@@ -1,23 +1,23 @@
-// GET /api/users : liste des comptes, réservée aux administrateurs.
-// Première route protégée par rôle : 401 sans session, 403 pour un autre rôle.
-// La création et la modification des comptes arrivent à l'incrément 6.
-import { asc } from "drizzle-orm";
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { handleRoute, requireRole } from "@/lib/auth/guards";
+// /api/users : comptes, réservé aux administrateurs.
+// GET  : liste des comptes (sans les hash de mot de passe).
+// POST : création { name, email, role, password } → 201 ; 409 si l'email existe.
+// Pas d'email d'invitation : l'administrateur communique lui-même le mot de passe.
+import { validateNewUser } from "@/domain/admin-input";
+import { createUser, listUsers } from "@/lib/admin";
+import { assertSameOrigin, handleRoute, readJsonBody, requireRole } from "@/lib/auth/guards";
+import { invalid, refused } from "@/lib/http/responses";
 
 export const GET = handleRoute(async (request) => {
   await requireRole(request, "ADMIN");
-  const rows = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      role: users.role,
-      active: users.active,
-      createdAt: users.createdAt,
-    })
-    .from(users)
-    .orderBy(asc(users.id));
-  return Response.json({ users: rows });
+  return Response.json({ users: await listUsers() });
+});
+
+export const POST = handleRoute(async (request) => {
+  assertSameOrigin(request);
+  await requireRole(request, "ADMIN");
+  const result = validateNewUser(await readJsonBody(request));
+  if (!result.ok) return invalid(result.fields);
+  const created = await createUser(result.value);
+  if (!created.ok) return refused(created);
+  return Response.json({ user: created.value }, { status: 201 });
 });

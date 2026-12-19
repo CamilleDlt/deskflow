@@ -23,10 +23,15 @@ src/
       tickets/            « Mes tickets », « Nouveau ticket » (tickets/new),
                           détail d'un ticket (tickets/[id])
       queue/              « File d'attente » des techniciens
+      dashboard/          « Tableau de bord » (ADMIN)
+      admin/              « Administration » : comptes, catégories, SLA (ADMIN)
     (public)/login/       écran de connexion
     api/health/           GET /api/health : état de l'application et de la base
     api/auth/             challenge, login, logout, me
-    api/users/            GET /api/users (ADMIN)
+    api/users/            comptes : GET, POST ; [id]/ : PATCH (ADMIN)
+    api/categories/       GET (connecté), POST ; [id]/ : PATCH, DELETE (ADMIN)
+    api/sla-policies/     délais SLA : GET, PATCH (ADMIN)
+    api/stats/            indicateurs (ADMIN) ; export/ : CSV
     api/tickets/          GET et POST /api/tickets ; [id]/ : détail,
                           transition, comments, assign
     api/queue/            GET /api/queue (AGENT et ADMIN)
@@ -44,6 +49,9 @@ src/
     ticket-workflow.ts    qui change quel statut, attribution, notes internes,
                           réouverture
     queue.ts              filtres et ordre de la file d'attente
+    admin-input.ts        saisies de l'administration, durées « 1 h 30 »
+    stats.ts              indicateurs du tableau de bord
+    csv.ts                export CSV (séparateur ;, formules neutralisées)
   db/
     schema.ts             les 9 tables
     index.ts              connexion (pool pg + Drizzle)
@@ -53,10 +61,14 @@ src/
     auth/                 mots de passe, jetons, sessions, cookie, captcha,
                           limitation, gardes des routes et des pages
     http/request.ts       IP du client, contrôle d'origine, redirection sûre
+    http/responses.ts     réponses 400/404/409 avec erreurs par champ
+    http/client.ts        appel JSON depuis un composant client (sendJson)
     tickets.ts            requêtes sur les tickets : création, liste
     ticket-detail.ts      détail, changement de statut, attribution,
                           commentaires
     queue.ts              requêtes de la file d'attente et compteurs
+    admin.ts              comptes, catégories, délais SLA
+    stats.ts              lecture des tickets pour le tableau de bord, export
     format-date.ts        dates relatives en français (heure de Paris)
     initials.ts           initiales des avatars
   components/
@@ -64,8 +76,10 @@ src/
     auth/                 LoginForm (avec le widget ALTCHA), LogoutButton
     tickets/              NewTicketForm, StatCard, TransitionButtons,
                           CommentComposer, AssignButton
+    admin/                UserDialog, SlaPoliciesForm, CategoriesPanel
+    dashboard/            CreatedPerDayChart
     ui/                   Button, Chip, Card, DataTable, Avatar, FilterTabs,
-                          Pagination, AutoSubmitSelect
+                          Pagination, AutoSubmitSelect, Modal
     DomainChips.tsx       pastilles priorité, statut, rôle
   instrumentation.ts      lancé au démarrage du serveur : migrations
   proxy.ts                avant chaque page : redirige vers /login sans cookie
