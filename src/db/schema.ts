@@ -139,7 +139,11 @@ export const tickets = pgTable(
       .$onUpdate(() => new Date()),
     resolvedAt: timestamptz("resolved_at"),
     // Échéance de résolution, calculée à la création depuis sla_policies.
+    // Repoussée de la durée de chaque pause (voir slaPausedAt).
     slaDueAt: timestamptz("sla_due_at").notNull(),
+    // Début de la pause du délai SLA : rempli tant que le ticket est
+    // « En attente » (on attend le demandeur), null sinon.
+    slaPausedAt: timestamptz("sla_paused_at"),
   },
   (t) => [
     index("tickets_requester_id_idx").on(t.requesterId),
@@ -177,6 +181,9 @@ export const ticketHistory = pgTable(
       .references(() => tickets.id, { onDelete: "cascade" }),
     fromStatus: ticketStatusEnum("from_status"),
     toStatus: ticketStatusEnum("to_status").notNull(),
+    // Rempli pour un événement d'attribution (« Assigné à … ») :
+    // le statut ne change pas, from_status = to_status.
+    assignedToId: integer("assigned_to_id").references(() => users.id, { onDelete: "restrict" }),
     authorId: integer("author_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),

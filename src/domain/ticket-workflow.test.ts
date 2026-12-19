@@ -4,6 +4,7 @@ import {
   allowedTransitions,
   canComment,
   canSeeInternalNotes,
+  checkAssign,
   checkTransition,
   statusAfterRequesterReply,
   transitionLabel,
@@ -139,5 +140,27 @@ describe("commentaires", () => {
     expect(validateCommentBody("   ").ok).toBe(false);
     expect(validateCommentBody(undefined).ok).toBe(false);
     expect(validateCommentBody("x".repeat(5001)).ok).toBe(false);
+  });
+});
+
+describe("checkAssign", () => {
+  it("un technicien s'assigne un ticket ouvert sans technicien", () => {
+    expect(checkAssign({ status: "NOUVEAU", assigneeId: null }, agent).ok).toBe(true);
+    expect(checkAssign({ status: "EN_ATTENTE", assigneeId: null }, admin).ok).toBe(true);
+  });
+
+  it("refuse à un demandeur (403)", () => {
+    expect(checkAssign({ status: "NOUVEAU", assigneeId: null }, requester)).toMatchObject({ ok: false, status: 403 });
+  });
+
+  it.each([
+    [{ status: "RESOLU", assigneeId: null }, "déjà résolu"],
+    [{ status: "CLOTURE", assigneeId: null }, "déjà résolu"],
+    [{ status: "EN_COURS", assigneeId: 3 }, "déjà assigné"],
+    [{ status: "EN_COURS", assigneeId: 99 }, "autre technicien"],
+  ] as const)("refuse %j (409)", (ticket, reason) => {
+    const result = checkAssign(ticket, agent);
+    expect(result).toMatchObject({ ok: false, status: 409 });
+    if (!result.ok) expect(result.reason).toContain(reason);
   });
 });

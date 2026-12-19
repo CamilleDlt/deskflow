@@ -100,6 +100,27 @@ export function statusAfterRequesterReply(ticket: WorkflowTicket, authorId: numb
 }
 
 // ---------------------------------------------------------------------------
+// Attribution (« M'assigner »)
+// ---------------------------------------------------------------------------
+
+// Un technicien s'attribue un ticket ouvert qui n'a pas encore de technicien.
+// Le statut ne change pas : « Prendre en charge » reste un geste distinct.
+export function checkAssign(
+  ticket: { status: TicketStatus; assigneeId: number | null },
+  user: WorkflowUser,
+): TransitionCheck {
+  if (!isAgent(user)) return { ok: false, status: 403, reason: "Seul un technicien peut s'assigner un ticket." };
+  if (ticket.status === "RESOLU" || ticket.status === "CLOTURE") {
+    return { ok: false, status: 409, reason: "Ce ticket est déjà résolu." };
+  }
+  if (ticket.assigneeId === user.id) return { ok: false, status: 409, reason: "Ce ticket vous est déjà assigné." };
+  if (ticket.assigneeId !== null) {
+    return { ok: false, status: 409, reason: "Un autre technicien s'occupe déjà de ce ticket." };
+  }
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
 // Commentaires et notes internes
 // ---------------------------------------------------------------------------
 
