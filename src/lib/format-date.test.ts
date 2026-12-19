@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRelativeDate } from "./format-date";
+import { formatDay, formatDayTime, formatRelativeDate } from "./format-date";
 
 // 15 janvier 2027, 14 h à Paris (13 h UTC).
 const now = new Date("2027-01-15T13:00:00Z");
@@ -30,4 +30,19 @@ describe("formatRelativeDate", () => {
     expect(formatRelativeDate(new Date("2027-01-12T10:00:00Z"), now)).toBe("12 janv.");
     expect(formatRelativeDate(new Date("2026-12-05T10:00:00Z"), now)).toBe("5 déc. 2026");
   });
+});
+
+describe("formatDayTime", () => {
+  it.each([
+    ["2027-01-15T07:47:00Z", "08:47"],
+    ["2027-01-14T08:14:00Z", "hier 09:14"],
+    ["2027-01-12T08:14:00Z", "12 janv. 09:14"],
+    ["2026-12-18T08:14:00Z", "18 déc. 2026 09:14"],
+  ])("%s → %s", (iso, expected) => {
+    expect(formatDayTime(new Date(iso), now)).toBe(expected);
+  });
+});
+
+it("formatDay donne le jour avec l'année", () => {
+  expect(formatDay(new Date("2026-12-18T10:00:00Z"))).toBe("18 déc. 2026");
 });

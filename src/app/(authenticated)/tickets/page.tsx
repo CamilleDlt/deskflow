@@ -126,7 +126,9 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/ticket
               header: "Ticket",
               cell: (t) => (
                 <div className="min-w-48">
-                  <p className="font-semibold text-slate-900">{t.title}</p>
+                  <Link href={`/tickets/${t.id}`} className="font-semibold text-slate-900 hover:text-indigo-600 hover:underline">
+                    {t.title}
+                  </Link>
                   <p className="text-xs text-slate-500">{t.category}</p>
                 </div>
               ),

@@ -36,6 +36,23 @@ export function formatRelativeDate(date: Date, now: Date = new Date()): string {
   return yearOf(date) === yearOf(now) ? shortDate.format(date) : longDate.format(date);
 }
 
+const time = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" });
+
+// Moment d'un message ou d'un événement : « 08:47 » le jour même,
+// « hier 09:14 », sinon « 18 déc. 09:14 » (avec l'année si elle diffère).
+export function formatDayTime(date: Date, now: Date = new Date()): string {
+  const hour = time.format(date);
+  if (dayKey.format(date) === dayKey.format(now)) return hour;
+  if (dayKey.format(date) === dayKey.format(new Date(now.getTime() - 86_400_000))) return `hier ${hour}`;
+  const day = yearOf(date) === yearOf(now) ? shortDate.format(date) : longDate.format(date);
+  return `${day} ${hour}`;
+}
+
+// Jour seul : « 18 déc. 2026 ».
+export function formatDay(date: Date): string {
+  return longDate.format(date);
+}
+
 // Date et heure complètes (bulle d'aide) : « 4 janvier à 10:00 ».
 export function formatDateTime(date: Date): string {
   return dateTime.format(date);
