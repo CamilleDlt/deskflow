@@ -12,10 +12,12 @@ import type { Priority } from "../domain/priorities";
 import { hasMinRole, type Role } from "../domain/roles";
 import { canSeeTicket } from "../domain/ticket-access";
 import type { TicketStatus } from "../domain/ticket-status";
+import { slaDueAfterPause } from "../domain/sla";
 import {
   allowedTransitions,
   canComment,
   canSeeInternalNotes,
+  checkAssign,
   checkTransition,
   statusAfterRequesterReply,
   type WorkflowUser,
@@ -46,15 +48,25 @@ export type TicketDetail = {
   updatedAt: Date;
   resolvedAt: Date | null;
   slaDueAt: Date;
+  slaPausedAt: Date | null;
   comments: { id: number; body: string; internal: boolean; createdAt: Date; author: Person }[];
-  history: { id: number; fromStatus: TicketStatus | null; toStatus: TicketStatus; createdAt: Date; author: Person }[];
+  // Changements de statut et attributions (assignedTo rempli), du plus récent au plus ancien.
+  history: {
+    id: number;
+    fromStatus: TicketStatus | null;
+    toStatus: TicketStatus;
+    assignedTo: Person | null;
+    createdAt: Date;
+    author: Person;
+  }[];
   // Ce que l'utilisateur qui consulte peut faire.
-  can: { transitions: TicketStatus[]; comment: boolean; writeInternal: boolean };
+  can: { transitions: TicketStatus[]; assign: boolean; comment: boolean; writeInternal: boolean };
 };
 
 const requester = alias(users, "requester");
 const assignee = alias(users, "assignee");
 const author = alias(users, "author");
+const assignedTo = alias(users, "assigned_to");
 
 export async function getTicketDetail(id: number, viewer: Viewer, now = new Date()): Promise<TicketDetail | null> {
   const [row] = await db
@@ -92,9 +104,11 @@ export async function getTicketDetail(id: number, viewer: Viewer, now = new Date
         toStatus: ticketHistory.toStatus,
         createdAt: ticketHistory.createdAt,
         author: { id: author.id, name: author.name, role: author.role },
+        assignedTo: { id: assignedTo.id, name: assignedTo.name, role: assignedTo.role },
       })
       .from(ticketHistory)
       .innerJoin(author, eq(author.id, ticketHistory.authorId))
+      .leftJoin(assignedTo, eq(assignedTo.id, ticketHistory.assignedToId))
       .where(eq(ticketHistory.ticketId, id))
       .orderBy(desc(ticketHistory.createdAt), desc(ticketHistory.id)),
   ]);
@@ -113,11 +127,14 @@ export async function getTicketDetail(id: number, viewer: Viewer, now = new Date
     updatedAt: ticket.updatedAt,
     resolvedAt: ticket.resolvedAt,
     slaDueAt: ticket.slaDueAt,
+    slaPausedAt: ticket.slaPausedAt,
     // Filtre côté serveur : une note interne ne quitte jamais la base pour un demandeur.
     comments: showInternal ? commentRows : commentRows.filter((c) => !c.internal),
-    history: historyRows,
+    // La jointure gauche renvoie { id: null, … } sans attribution : on la remplace par null.
+    history: historyRows.map((h) => ({ ...h, assignedTo: h.assignedTo?.id ? (h.assignedTo as Person) : null })),
     can: {
       transitions: allowedTransitions(ticket, viewer, now),
+      assign: checkAssign(ticket, viewer).ok,
       comment: canComment(ticket.status),
       writeInternal: showInternal,
     },
@@ -137,6 +154,18 @@ async function lockTicket(tx: Tx, id: number, viewer: Viewer) {
   return ticket && canSeeTicket(viewer, ticket) ? ticket : null;
 }
 
+// Inscrit « Assigné à … » dans l'historique (le statut ne change pas).
+async function recordAssignment(tx: Tx, ticket: typeof tickets.$inferSelect, actor: Viewer, now: Date) {
+  await tx.insert(ticketHistory).values({
+    ticketId: ticket.id,
+    fromStatus: ticket.status,
+    toStatus: ticket.status,
+    assignedToId: actor.id,
+    authorId: actor.id,
+    createdAt: now,
+  });
+}
+
 // Applique un changement de statut déjà autorisé, et l'inscrit dans l'historique.
 async function setStatus(
   tx: Tx,
@@ -148,9 +177,16 @@ async function setStatus(
   const changes: Partial<typeof tickets.$inferInsert> = { status: to, updatedAt: now };
   if (to === "RESOLU") changes.resolvedAt = now;
   if (ticket.status === "RESOLU" && to === "EN_COURS") changes.resolvedAt = null;
+  // Délai SLA suspendu pendant l'attente du demandeur, repoussé à la reprise.
+  if (to === "EN_ATTENTE") changes.slaPausedAt = now;
+  if (ticket.status === "EN_ATTENTE" && ticket.slaPausedAt) {
+    changes.slaDueAt = slaDueAfterPause(ticket.slaDueAt, ticket.slaPausedAt, now);
+    changes.slaPausedAt = null;
+  }
   // Prendre en charge un ticket sans technicien : on se l'attribue.
   if (to === "EN_COURS" && ticket.assigneeId === null && hasMinRole(actor.role, "AGENT")) {
     changes.assigneeId = actor.id;
+    await recordAssignment(tx, ticket, actor, now);
   }
   const [updated] = await tx.update(tickets).set(changes).where(eq(tickets.id, ticket.id)).returning();
   await tx.insert(ticketHistory).values({
@@ -175,6 +211,27 @@ export async function changeTicketStatus(
     const check = checkTransition(ticket, to, viewer, now);
     if (!check.ok) return check;
     return { ok: true, value: await setStatus(tx, ticket, to, viewer, now) };
+  });
+}
+
+// « M'assigner » : le technicien connecté devient le technicien du ticket.
+export async function assignTicketToSelf(
+  id: number,
+  viewer: Viewer,
+  now = new Date(),
+): Promise<ActionResult<typeof tickets.$inferSelect>> {
+  return db.transaction(async (tx) => {
+    const ticket = await lockTicket(tx, id, viewer);
+    if (!ticket) return NOT_FOUND;
+    const check = checkAssign(ticket, viewer);
+    if (!check.ok) return check;
+    const [updated] = await tx
+      .update(tickets)
+      .set({ assigneeId: viewer.id, updatedAt: now })
+      .where(eq(tickets.id, id))
+      .returning();
+    await recordAssignment(tx, ticket, viewer, now);
+    return { ok: true, value: updated };
   });
 }
 
