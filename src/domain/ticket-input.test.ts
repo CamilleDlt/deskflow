@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageCount, parseTicketListQuery, ticketNumber, validateNewTicket } from "./ticket-input";
+import { pageCount, parseTicketId, parseTicketListQuery, ticketNumber, validateNewTicket } from "./ticket-input";
 
 const valid = {
   title: "Outlook se ferme au démarrage",
@@ -73,4 +73,14 @@ describe("pageCount", () => {
 
 it("formate le numéro d'un ticket", () => {
   expect(ticketNumber(1042)).toBe("#1042");
+});
+
+describe("parseTicketId", () => {
+  it("lit un identifiant", () => {
+    expect(parseTicketId("42")).toBe(42);
+  });
+
+  it.each(["0", "-1", "1.5", "abc", "42abc", "007", "", "99999999999"])("refuse %j", (value) => {
+    expect(parseTicketId(value)).toBeNull();
+  });
 });

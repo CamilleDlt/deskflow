@@ -71,6 +71,12 @@ export function pageCount(total: number, pageSize = PAGE_SIZE): number {
   return Math.max(1, Math.ceil(total / pageSize));
 }
 
+// Identifiant d'un ticket dans l'URL : « 42 » → 42 ; tout le reste → null
+// (la route répond alors 404). Plafond : le plus grand entier PostgreSQL.
+export function parseTicketId(value: string): number | null {
+  return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 2_147_483_647 ? Number(value) : null;
+}
+
 // Numéro affiché d'un ticket : #1042.
 export function ticketNumber(id: number): string {
   return `#${id}`;

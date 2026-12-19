@@ -5,15 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GET as list, POST as create } from "@/app/api/tickets/route";
 import { db } from "@/db";
 import { ticketHistory, tickets, users } from "@/db/schema";
-import { createSession } from "@/lib/auth/session";
-import { ACCOUNTS, makeRequest, resetDatabase, SLA } from "./helpers";
-
-// Session ouverte directement en base : la connexion est testée ailleurs.
-async function cookieFor(email: string): Promise<string> {
-  const [user] = await db.select().from(users).where(eq(users.email, email));
-  const { token } = await createSession(user.id);
-  return `session_token=${token}`;
-}
+import { ACCOUNTS, makeRequest, resetDatabase, sessionCookie as cookieFor, SLA } from "./helpers";
 
 const newTicket = {
   title: "Outlook se ferme au démarrage",
@@ -30,15 +22,8 @@ let employee: string, other: string, agent: string;
 
 beforeEach(async () => {
   await resetDatabase();
-  // Une seconde demandeuse, pour vérifier le cloisonnement.
-  const { hashPassword } = await import("@/lib/auth/password");
-  await db.insert(users).values({
-    name: "Client 2",
-    email: "client2@app-deskflow.fr",
-    passwordHash: await hashPassword("inutile-ici"),
-  });
   employee = await cookieFor(ACCOUNTS.employee.email);
-  other = await cookieFor("client2@app-deskflow.fr");
+  other = await cookieFor(ACCOUNTS.other.email);
   agent = await cookieFor(ACCOUNTS.agent.email);
 });
 
