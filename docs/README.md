@@ -16,6 +16,7 @@ Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
 | [tickets.md](tickets.md) | Création d'un ticket, échéance SLA, liste « Mes tickets » |
 | [cycle-de-vie.md](cycle-de-vie.md) | Statuts, qui peut faire quoi, échanges et notes internes, détail d'un ticket |
 | [file-attente.md](file-attente.md) | File d'attente des techniciens, attribution, pause du délai SLA |
+| [evolutions.md](evolutions.md) | Évolutions prévues après la mise en place de l'assistant |
 | [base-de-donnees.md](base-de-donnees.md) | Tables, types énumérés, règles des migrations |
 | [donnees-initiales.md](donnees-initiales.md) | Script seed, comptes de démonstration, lancement en production |
 | [interface.md](interface.md) | Thème visuel, mise en page, composants de base |
