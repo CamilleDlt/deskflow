@@ -1,5 +1,5 @@
 // Contenu de la barre latérale : navigation, encart « Assistant IA »,
-// utilisateur connecté et déconnexion. Réutilisé tel quel dans le menu mobile.
+// utilisateur connecté (lien vers son profil) et déconnexion. Réutilisé tel quel dans le menu mobile.
 import {
   ChartNoAxesColumn,
   Inbox,
@@ -23,7 +23,8 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   settings: Settings,
 };
 
-const ALL_HREFS = NAV_SECTIONS.flatMap((s) => s.items.map((i) => i.href));
+const PROFILE_HREF = "/profile";
+const ALL_HREFS = [...NAV_SECTIONS.flatMap((s) => s.items.map((i) => i.href)), PROFILE_HREF];
 
 export type SidebarUser = { name: string; role: Role };
 
@@ -33,7 +34,7 @@ export function SidebarNav({ role, badges = {} }: { role?: Role; badges?: Record
     <nav aria-label="Navigation principale" className="flex flex-col gap-6">
       {navForRole(role).map((section) => (
         <div key={section.title}>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {section.title}
           </p>
           <ul className="flex flex-col gap-1">
@@ -74,11 +75,16 @@ export function SidebarFooter({ user }: { user?: SidebarUser }) {
         </p>
       </div>
       {user && (
-        <div className="flex items-center gap-3 px-2">
-          <Avatar name={user.name} variant="solid" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
+        <div className="flex items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <NavLink href={PROFILE_HREF} allHrefs={ALL_HREFS}>
+              <Avatar name={user.name} variant="solid" />
+              <span className="min-w-0">
+                <span className="sr-only">Mon profil : </span>
+                <span className="block truncate font-semibold">{user.name}</span>
+                <span className="block text-xs font-normal text-slate-500">{ROLE_LABELS[user.role]}</span>
+              </span>
+            </NavLink>
           </div>
           <LogoutButton />
         </div>

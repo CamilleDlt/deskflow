@@ -10,7 +10,7 @@ import { parseDuration } from "@/domain/admin-input";
 import type { Priority } from "@/domain/priorities";
 import { formatDuration } from "@/domain/sla";
 import { sendJson } from "@/lib/http/client";
-import { FormError, INPUT } from "./fields";
+import { FormError, INPUT } from "@/components/ui/fields";
 
 type Policy = { priority: Priority; takeMinutes: number; resolveMinutes: number };
 

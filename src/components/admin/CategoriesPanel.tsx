@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { sendJson } from "@/lib/http/client";
-import { FormError, INPUT } from "./fields";
+import { FormError, INPUT } from "@/components/ui/fields";
 
 type Category = { id: number; name: string; open: number; total: number };
 

@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 
 export type Column<T> = {
   key: string;
-  header: string;
+  header: string; // vide pour une colonne de boutons (lu « Actions » par un lecteur d'écran)
   cell: (row: T) => ReactNode;
   className?: string;
 };
@@ -32,6 +32,10 @@ export function DataTable<T>({
   rowClassName,
   emptyMessage = "Aucun élément à afficher.",
 }: DataTableProps<T>) {
+  // Hors du tableau : sur téléphone, le message serait coupé par le défilement.
+  if (rows.length === 0) {
+    return <p className="border-t border-slate-200 px-5 py-10 text-center text-sm text-slate-500">{emptyMessage}</p>;
+  }
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
@@ -39,29 +43,21 @@ export function DataTable<T>({
           <tr>
             {columns.map((column) => (
               <th key={column.key} scope="col" className={`px-5 py-3 ${column.className ?? ""}`}>
-                {column.header}
+                {column.header || <span className="sr-only">Actions</span>}
               </th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="px-5 py-10 text-center text-slate-500">
-                {emptyMessage}
-              </td>
+          {rows.map((row) => (
+            <tr key={rowKey(row)} className={rowClassName?.(row) ?? ""}>
+              {columns.map((column) => (
+                <td key={column.key} className={`px-5 py-3.5 ${column.className ?? ""}`}>
+                  {column.cell(row)}
+                </td>
+              ))}
             </tr>
-          ) : (
-            rows.map((row) => (
-              <tr key={rowKey(row)} className={rowClassName?.(row) ?? ""}>
-                {columns.map((column) => (
-                  <td key={column.key} className={`px-5 py-3.5 ${column.className ?? ""}`}>
-                    {column.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>

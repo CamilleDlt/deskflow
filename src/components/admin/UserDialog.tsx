@@ -10,7 +10,7 @@ import { Modal } from "@/components/ui/Modal";
 import { PASSWORD_MIN } from "@/domain/admin-input";
 import { ROLE_LABELS, ROLES, type Role } from "@/domain/roles";
 import { sendJson } from "@/lib/http/client";
-import { Field, FormError, INPUT, TextInput } from "./fields";
+import { Field, FormError, INPUT, TextInput } from "@/components/ui/fields";
 
 export type EditableUser = { id: number; name: string; email: string; role: Role; active: boolean };
 
@@ -77,7 +77,7 @@ export function UserDialog({ user, isSelf = false }: Props) {
           error={fields.password}
           hint={
             editing
-              ? `Laisser vide pour ne pas le changer. Un nouveau mot de passe déconnecte la personne partout.`
+              ? `Laisser vide pour ne pas le changer. Un nouveau mot de passe déconnecte la personne partout et révoque ses jetons API.`
               : `Au moins ${PASSWORD_MIN} caractères. Notez-le : vous devrez le transmettre à la personne.`
           }
         >
@@ -97,7 +97,7 @@ export function UserDialog({ user, isSelf = false }: Props) {
               <span className="block text-xs text-slate-500">
                 {isSelf
                   ? "Vous ne pouvez pas désactiver votre propre compte."
-                  : "Décocher déconnecte immédiatement la personne et bloque toute nouvelle connexion."}
+                  : "Décocher déconnecte immédiatement la personne, révoque ses jetons API et bloque toute nouvelle connexion."}
               </span>
             </span>
           </label>
