@@ -18,9 +18,9 @@ le jeu de démo.**
 
 | Action | Effet |
 |---|---|
-| Désactiver | Sessions supprimées : la personne est déconnectée à sa prochaine action ; toute connexion est refusée (même message qu'un mauvais mot de passe) |
-| Réactiver | La personne peut de nouveau se connecter |
-| Nouveau mot de passe | L'ancien ne marche plus ; sessions supprimées |
+| Désactiver | Sessions et jetons API supprimés : la personne est déconnectée à sa prochaine action ; toute connexion est refusée (même message qu'un mauvais mot de passe) |
+| Réactiver | La personne peut de nouveau se connecter (ses anciens jetons API restent révoqués) |
+| Nouveau mot de passe | L'ancien ne marche plus ; sessions et jetons API supprimés |
 | Changer de rôle | Effet immédiat, sans déconnexion (le rôle est relu à chaque requête) |
 
 **Protection :** un administrateur ne peut ni désactiver son propre compte ni
@@ -90,6 +90,9 @@ vérifiée sur un jeu de démo fixe où chaque chiffre est compté à la main
 | `PATCH /api/sla-policies` | ADMIN | `{ policies: [{ priority, takeMinutes, resolveMinutes }] }`, les quatre priorités |
 | `GET /api/stats` | ADMIN | Indicateurs du tableau de bord |
 | `GET /api/stats/export` | ADMIN | CSV des tickets de la période |
+
+Créer ou modifier un compte demande une session : un jeton API, même celui d'un
+administrateur, est refusé (403).
 
 Erreurs de saisie : 400 `{ error, fields }`, un message par champ, affiché
 sous le champ concerné.

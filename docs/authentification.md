@@ -39,13 +39,16 @@ ne peut pas prolonger le blocage du compte de quelqu'un d'autre.
 Fichiers : `src/lib/auth/token.ts`, `session.ts`, `cookie.ts`,
 `src/domain/session-policy.ts`.
 
+Un outil sans navigateur utilise un **jeton API** à la place du cookie :
+voir [profil-et-jetons.md](profil-et-jetons.md).
+
 ## Contrôles à chaque requête
 
 | Couche | Fichier | Rôle |
 |---|---|---|
 | Proxy | `src/proxy.ts` | Pas de cookie → redirection vers `/login?next=…`. Ne lit pas la base : c'est un confort. Repousse aussi l'expiration du cookie à chaque navigation. |
 | Pages | `src/lib/auth/page-guards.ts` | `requirePageUser()` (layout `(authenticated)`) valide la session en base, sinon `/login` ; `requirePageRole()` renvoie vers l'accueil si le rôle ne suffit pas. |
-| Routes API | `src/lib/auth/guards.ts` | `requireUser()` → 401, `requireRole()` → 403, `assertSameOrigin()` → 403. `handleRoute()` transforme ces erreurs en réponses JSON `{ error }`. |
+| Routes API | `src/lib/auth/guards.ts` | `requireUser()` → 401, `requireRole()` → 403, `assertSameOrigin()` → 403. `requireSession()` et `requireSessionRole()` refusent en plus les jetons API (actions sensibles). `handleRoute()` transforme ces erreurs en réponses JSON `{ error }`. |
 
 Le menu est filtré selon le rôle (`navForRole`), mais masquer un lien n'est
 jamais une protection : chaque page et chaque route vérifie elle-même.
@@ -58,6 +61,7 @@ jamais une protection : chaque page et chaque route vérifie elle-même.
 | `POST /api/auth/login` | public | Connexion |
 | `POST /api/auth/logout` | public | Supprime la session et efface le cookie |
 | `GET /api/auth/me` | connecté | Utilisateur courant |
+| `PATCH /api/me`, `POST /api/me/password`, `/api/me/tokens` | session | Profil, mot de passe, jetons API (voir [profil-et-jetons.md](profil-et-jetons.md)) |
 | `GET /api/users` | ADMIN | Liste des comptes (première route protégée par rôle) |
 | `POST /api/users`, `PATCH /api/users/:id` | ADMIN | Créer, modifier, désactiver un compte (voir [administration.md](administration.md)) |
 

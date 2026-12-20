@@ -17,6 +17,7 @@ Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
 | [cycle-de-vie.md](cycle-de-vie.md) | Statuts, qui peut faire quoi, échanges et notes internes, détail d'un ticket |
 | [file-attente.md](file-attente.md) | File d'attente des techniciens, attribution, pause du délai SLA |
 | [administration.md](administration.md) | Comptes, catégories, délais SLA, tableau de bord et export CSV |
+| [profil-et-jetons.md](profil-et-jetons.md) | Profil, changement de mot de passe, jetons d'accès API |
 | [evolutions.md](evolutions.md) | Évolutions prévues après la mise en place de l'assistant |
 | [base-de-donnees.md](base-de-donnees.md) | Tables, types énumérés, règles des migrations |
 | [donnees-initiales.md](donnees-initiales.md) | Script seed, comptes de démonstration, lancement en production |
@@ -33,4 +34,4 @@ Vitest, Docker. Déploiement continu sur un VPS via GitHub Actions.
 | 4. Détail et cycle de vie d'un ticket | Livré |
 | 5. File d'attente technicien | Livré |
 | 6. Administration et tableau de bord | Livré |
-| 7. Profil, jetons API et finitions | À venir |
+| 7. Profil, jetons API et finitions | Livré |

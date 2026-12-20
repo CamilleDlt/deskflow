@@ -25,9 +25,12 @@ src/
       queue/              « File d'attente » des techniciens
       dashboard/          « Tableau de bord » (ADMIN)
       admin/              « Administration » : comptes, catégories, SLA (ADMIN)
+      profile/            « Mon profil » : informations, mot de passe, jetons API
+      error.tsx           écran en erreur, menu conservé
     (public)/login/       écran de connexion
     api/health/           GET /api/health : état de l'application et de la base
     api/auth/             challenge, login, logout, me
+    api/me/               son profil, password/, tokens/ (session obligatoire)
     api/users/            comptes : GET, POST ; [id]/ : PATCH (ADMIN)
     api/categories/       GET (connecté), POST ; [id]/ : PATCH, DELETE (ADMIN)
     api/sla-policies/     délais SLA : GET, PATCH (ADMIN)
@@ -36,6 +39,7 @@ src/
                           transition, comments, assign
     api/queue/            GET /api/queue (AGENT et ADMIN)
     not-found.tsx         page 404 en français
+    global-error.tsx      panne générale
   domain/                 règles métier pures
     roles.ts              EMPLOYEE, AGENT, ADMIN et hasMinRole()
     priorities.ts         BASSE, NORMALE, HAUTE, CRITIQUE
@@ -50,6 +54,7 @@ src/
                           réouverture
     queue.ts              filtres et ordre de la file d'attente
     admin-input.ts        saisies de l'administration, durées « 1 h 30 »
+    profile-input.ts      saisies du profil et des jetons API
     stats.ts              indicateurs du tableau de bord
     csv.ts                export CSV (séparateur ;, formules neutralisées)
   db/
@@ -59,7 +64,8 @@ src/
     seed.ts               données initiales
   lib/
     auth/                 mots de passe, jetons, sessions, cookie, captcha,
-                          limitation, gardes des routes et des pages
+                          limitation, gardes des routes et des pages,
+                          jetons API (api-tokens.ts)
     http/request.ts       IP du client, contrôle d'origine, redirection sûre
     http/responses.ts     réponses 400/404/409 avec erreurs par champ
     http/client.ts        appel JSON depuis un composant client (sendJson)
@@ -68,6 +74,7 @@ src/
                           commentaires
     queue.ts              requêtes de la file d'attente et compteurs
     admin.ts              comptes, catégories, délais SLA
+    profile.ts            profil et mot de passe de l'utilisateur connecté
     stats.ts              lecture des tickets pour le tableau de bord, export
     format-date.ts        dates relatives en français (heure de Paris)
     initials.ts           initiales des avatars
@@ -78,8 +85,10 @@ src/
                           CommentComposer, AssignButton
     admin/                UserDialog, SlaPoliciesForm, CategoriesPanel
     dashboard/            CreatedPerDayChart
+    profile/              ProfileForm, PasswordForm, ApiTokensCard,
+                          NewTokenDialog
     ui/                   Button, Chip, Card, DataTable, Avatar, FilterTabs,
-                          Pagination, AutoSubmitSelect, Modal
+                          Pagination, AutoSubmitSelect, Modal, fields
     DomainChips.tsx       pastilles priorité, statut, rôle
   instrumentation.ts      lancé au démarrage du serveur : migrations
   proxy.ts                avant chaque page : redirige vers /login sans cookie

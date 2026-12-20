@@ -17,7 +17,8 @@ Les écrans suivent la maquette validée (`Maquette DeskFlow.pdf`).
 
 - **ordinateur** (largeur ≥ 1024 px) : barre latérale fixe à gauche, avec la
   navigation en deux sections (Support, Pilotage), l'encart « Assistant IA »
-  et l'utilisateur connecté, avec le bouton de déconnexion ;
+  et l'utilisateur connecté (lien vers « Mon profil »), avec le bouton de
+  déconnexion ;
 - **téléphone** : barre du haut avec un menu dépliant (`<details>`), qui se
   referme après un clic sur un lien.
 
@@ -45,6 +46,7 @@ préfixe de la page courante (`activeHref`).
 | `Chip` | Pastille colorée, avec ou sans point (`dot`). |
 | `Card`, `CardHeader`, `CardBody` | Bloc blanc arrondi, avec titre et action optionnels. |
 | `DataTable` | Tableau générique : colonnes décrites une fois, message si vide, classe par ligne (ex. retard), défilement horizontal sur téléphone. |
+| `Field`, `TextInput`, `PasswordInput` (`fields.tsx`) | Champs de formulaire : libellé, aide, erreur sous le champ, œil pour les mots de passe. |
 | `Avatar` | Initiales dans une pastille ronde (`soft` ou `solid`). |
 | `FilterTabs`, `Pagination` | Onglets de filtre et pied de liste ; l'état vit dans l'URL. |
 | `Modal` | Fenêtre modale native (`<dialog>`) : focus piégé, fermeture par Échap. |
@@ -56,6 +58,29 @@ Pastilles métier (`src/components/DomainChips.tsx`) :
 | `PriorityChip` | Basse gris, Normale bleu, Haute orange, Critique rouge |
 | `StatusChip` | Nouveau violet, En cours bleu, En attente ambre, Résolu vert, Clôturé gris |
 | `RoleChip` | Demandeur gris, Technicien indigo, Admin violet |
+
+## Erreurs et états vides
+
+| Cas | Ce que voit l'utilisateur | Fichier |
+|---|---|---|
+| Adresse inconnue, ticket interdit | « Page introuvable » | `src/app/not-found.tsx` |
+| Un écran plante | Message dans la page, menu conservé, bouton « Réessayer », référence à chercher dans les journaux du serveur | `src/app/(authenticated)/error.tsx` |
+| Panne générale (base injoignable) | Page « momentanément indisponible » | `src/app/global-error.tsx` |
+| Erreur dans un formulaire | Message sous le champ concerné | `sendJson` + `Field` |
+| Liste vide | Phrase qui explique pourquoi | `emptyMessage` de `DataTable` |
+
+Le détail d'une erreur n'est jamais affiché, seulement journalisé.
+
+## Accessibilité
+
+Tous les écrans ont été audités avec axe-core (WCAG 2.1 A et AA) : aucune violation.
+
+- Textes secondaires (`slate-500`) assombris dans le thème pour un contraste
+  d'au moins 4,5:1. Ne pas utiliser `slate-400` pour du texte à lire.
+- Première touche Tab : lien « Aller au contenu », qui saute le menu.
+- Fenêtres modales natives, erreurs et confirmations annoncées aux lecteurs
+  d'écran (`role="alert"`, `role="status"`).
+- Une couleur est toujours doublée d'un texte (priorité, statut, retard).
 
 ## Écran de connexion (`/login`)
 
