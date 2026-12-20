@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  API_TOKEN_PREFIX,
+  apiTokenPreview,
   generateSecureRandomString,
   generateToken,
   hashSecret,
+  parseApiToken,
   parseToken,
   verifySecret,
 } from "./token";
@@ -49,5 +52,20 @@ describe("hashSecret / verifySecret", () => {
 
   it("refuse un hash stocké de mauvaise longueur sans planter", () => {
     expect(verifySecret("secret", "abcd")).toBe(false);
+  });
+});
+
+describe("jetons API", () => {
+  it("se lisent avec leur préfixe dfk_", () => {
+    const { id, secret, token } = generateToken();
+    expect(parseApiToken(`${API_TOKEN_PREFIX}${token}`)).toEqual({ id, secret });
+  });
+
+  it("refuse un jeton de session (sans préfixe)", () => {
+    expect(parseApiToken(generateToken().token)).toBeNull();
+  });
+
+  it("l'aperçu montre le début de l'id, jamais le secret", () => {
+    expect(apiTokenPreview("abcdefgh")).toBe("dfk_abcd••••");
   });
 });

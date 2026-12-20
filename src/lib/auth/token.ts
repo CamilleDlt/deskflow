@@ -1,5 +1,5 @@
-// Jetons aléatoires « <id>.<secret> », utilisés pour les sessions
-// (et plus tard pour les jetons API). Code pur, sans base de données.
+// Jetons aléatoires « <id>.<secret> », utilisés pour les sessions et, avec le
+// préfixe « dfk_ », pour les jetons API. Code pur, sans base de données.
 //
 // - id     : sert à retrouver la ligne en base (stocké tel quel) ;
 // - secret : prouve la possession du jeton (seul son SHA-256 est stocké).
@@ -37,6 +37,20 @@ export function parseToken(token: string): { id: string; secret: string } | null
   const [id, secret] = parts;
   if (!id || !secret) return null;
   return { id, secret };
+}
+
+// Jeton API : « dfk_<id>.<secret> ». Le préfixe permet de reconnaître un jeton
+// DeskFlow oublié dans un fichier ou un dépôt Git.
+export const API_TOKEN_PREFIX = "dfk_";
+
+export function parseApiToken(token: string): { id: string; secret: string } | null {
+  return token.startsWith(API_TOKEN_PREFIX) ? parseToken(token.slice(API_TOKEN_PREFIX.length)) : null;
+}
+
+// Début du jeton, affiché dans la liste pour le reconnaître. Il vient de l'id,
+// qui n'est pas secret ; la fin du jeton, elle, n'est pas connue du serveur.
+export function apiTokenPreview(id: string): string {
+  return `${API_TOKEN_PREFIX}${id.slice(0, 4)}••••`;
 }
 
 // SHA-256 en hexadécimal. Suffisant ici (contrairement aux mots de passe) :

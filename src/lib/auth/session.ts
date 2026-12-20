@@ -8,7 +8,7 @@
 //
 // Supprimer la ligne en base suffit à révoquer une session immédiatement,
 // ce qu'un JWT (jeton autonome, sans base) ne permet pas.
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "../../db";
@@ -99,9 +99,9 @@ export async function invalidateSession(sessionId: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.id, sessionId));
 }
 
-// Déconnecte un utilisateur partout (compte désactivé, mot de passe changé).
-export async function invalidateUserSessions(userId: number): Promise<void> {
-  await db.delete(sessions).where(eq(sessions.userId, userId));
+// Déconnecte un utilisateur de ses autres appareils (il change son mot de passe).
+export async function invalidateOtherSessions(userId: number, keepSessionId: string): Promise<void> {
+  await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.id, keepSessionId)));
 }
 
 // ---------------------------------------------------------------------------

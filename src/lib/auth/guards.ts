@@ -6,8 +6,9 @@
 //     ...
 //   });
 import { hasMinRole, type Role } from "../../domain/roles";
-import { isSameOrigin } from "../http/request";
-import { getSessionFromRequest, type CurrentUser } from "./session";
+import { isReadOnlyMethod, isSameOrigin, readBearerToken } from "../http/request";
+import { verifyApiToken } from "./api-tokens";
+import { getSessionFromRequest, type CurrentUser, type ValidSession } from "./session";
 
 // Erreur HTTP prévue (401, 403, 429…), transformée en réponse JSON
 // { error: "message" } par handleRoute().
@@ -21,16 +22,50 @@ export class HttpError extends Error {
   }
 }
 
-// 401 : aucune session valide (pas de cookie, jeton faux, session expirée).
+// Qui fait la requête ? Deux moyens de le prouver :
+// - un jeton API (Authorization: Bearer dfk_…), pour un script ou un outil ;
+// - le cookie de session, pour le navigateur.
+// Si un jeton est envoyé, lui seul compte : un jeton refusé ne retombe jamais
+// sur le cookie (sinon le contrôle d'origine pourrait être contourné).
+//
+// 401 : aucune preuve valide. 403 : jeton en lecture seule qui tente d'écrire.
 export async function requireUser(request: Request): Promise<CurrentUser> {
+  const token = readBearerToken(request.headers);
+  if (token === null) return (await requireSession(request)).user;
+
+  const verified = await verifyApiToken(token);
+  if (!verified) {
+    throw new HttpError(401, "Jeton API invalide ou révoqué.", { "WWW-Authenticate": "Bearer" });
+  }
+  if (verified.scope === "READ" && !isReadOnlyMethod(request.method)) {
+    throw new HttpError(403, "Ce jeton API est en lecture seule.");
+  }
+  return verified.user;
+}
+
+// Actions sensibles (mot de passe, profil, jetons, comptes) : session du
+// navigateur obligatoire. Un jeton volé ne peut donc ni créer d'autres jetons,
+// ni changer un mot de passe pour s'installer durablement.
+export async function requireSession(request: Request): Promise<ValidSession> {
+  if (readBearerToken(request.headers) !== null) {
+    throw new HttpError(403, "Action impossible avec un jeton API : connectez-vous à DeskFlow.");
+  }
   const session = await getSessionFromRequest(request);
   if (!session) throw new HttpError(401, "Vous devez être connecté.");
-  return session.user;
+  return session;
 }
 
 // 403 : connecté, mais rôle insuffisant (les rôles sont hiérarchiques).
 export async function requireRole(request: Request, minRole: Role): Promise<CurrentUser> {
-  const user = await requireUser(request);
+  return checkRole(await requireUser(request), minRole);
+}
+
+// Même contrôle, mais refuse les jetons API.
+export async function requireSessionRole(request: Request, minRole: Role): Promise<CurrentUser> {
+  return checkRole((await requireSession(request)).user, minRole);
+}
+
+function checkRole(user: CurrentUser, minRole: Role): CurrentUser {
   if (!hasMinRole(user.role, minRole)) {
     throw new HttpError(403, "Vous n'avez pas les droits nécessaires.");
   }

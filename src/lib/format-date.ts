@@ -53,6 +53,13 @@ export function formatDay(date: Date): string {
   return longDate.format(date);
 }
 
+const monthYear = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, month: "long", year: "numeric" });
+
+// Mois seul : « décembre 2026 » (« membre depuis… »).
+export function formatMonth(date: Date): string {
+  return monthYear.format(date);
+}
+
 // Date et heure complètes (bulle d'aide) : « 4 janvier à 10:00 ».
 export function formatDateTime(date: Date): string {
   return dateTime.format(date);

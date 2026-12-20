@@ -15,9 +15,9 @@ export const CATEGORY_MAX = 40;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const isRole = (value: unknown): value is Role => (ROLES as readonly unknown[]).includes(value);
-const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-function checkName(value: unknown, fields: FieldErrors): string {
+export function checkName(value: unknown, fields: FieldErrors): string {
   const name = text(value);
   if (name.length < NAME_MIN || name.length > NAME_MAX) {
     fields.name = `Le nom doit faire entre ${NAME_MIN} et ${NAME_MAX} caractères.`;
@@ -26,16 +26,19 @@ function checkName(value: unknown, fields: FieldErrors): string {
 }
 
 // Emails comparés en minuscules : « Lea@… » et « lea@… » sont le même compte.
-function checkEmail(value: unknown, fields: FieldErrors): string {
+export function checkEmail(value: unknown, fields: FieldErrors): string {
   const email = text(value).toLowerCase();
   if (!EMAIL_PATTERN.test(email) || email.length > 254) fields.email = "Adresse email invalide.";
   return email;
 }
 
-function checkPassword(value: unknown, fields: FieldErrors): string {
+export function checkPassword(value: unknown, fields: FieldErrors, key = "password"): string {
   const password = typeof value === "string" ? value : "";
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
-    fields.password = `Le mot de passe doit faire au moins ${PASSWORD_MIN} caractères.`;
+    fields[key] =
+      password.length > PASSWORD_MAX
+        ? `Le mot de passe doit faire au plus ${PASSWORD_MAX} caractères.`
+        : `Le mot de passe doit faire au moins ${PASSWORD_MIN} caractères.`;
   }
   return password;
 }

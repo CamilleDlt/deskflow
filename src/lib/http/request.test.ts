@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getClientIp, isSameOrigin, safeRedirectPath } from "./request";
+import { getClientIp, isSameOrigin, readBearerToken, safeRedirectPath } from "./request";
 
 const post = (headers: Record<string, string>) =>
   new Request("http://app.test/api/auth/login", { method: "POST", headers });
@@ -38,6 +38,26 @@ describe("isSameOrigin", () => {
   it("utilise X-Forwarded-Host derrière un proxy", () => {
     const request = post({ origin: "https://deskflow.fr", host: "web:3000", "x-forwarded-host": "deskflow.fr" });
     expect(isSameOrigin(request)).toBe(true);
+  });
+});
+
+describe("jeton API", () => {
+  const auth = (authorization: string) => readBearerToken(new Headers({ authorization }));
+
+  it("lit le jeton de l'en-tête Authorization", () => {
+    expect(auth("Bearer dfk_a.b")).toBe("dfk_a.b");
+    expect(auth("bearer dfk_a.b")).toBe("dfk_a.b");
+  });
+
+  it("distingue un jeton vide (refusé ensuite) d'un en-tête absent", () => {
+    expect(auth("Bearer")).toBe("");
+    expect(readBearerToken(new Headers())).toBeNull();
+    expect(auth("Basic abc")).toBeNull();
+  });
+
+  it("accepte un POST sans Origin avec un jeton, pas avec un autre en-tête", () => {
+    expect(isSameOrigin(post({ host: "app.test", authorization: "Bearer dfk_a.b" }))).toBe(true);
+    expect(isSameOrigin(post({ host: "app.test", authorization: "Basic abc" }))).toBe(false);
   });
 });
 

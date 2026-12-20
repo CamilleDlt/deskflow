@@ -68,6 +68,7 @@ type RequestOptions = {
   method?: string;
   body?: unknown;
   cookie?: string | null;
+  token?: string;
   ip?: string;
   origin?: string | null;
 };
@@ -77,6 +78,7 @@ export function makeRequest(path: string, options: RequestOptions = {}): Request
   const headers = new Headers({ host: new URL(ORIGIN).host });
   if (options.origin !== null) headers.set("origin", options.origin ?? ORIGIN);
   if (options.cookie) headers.set("cookie", options.cookie);
+  if (options.token !== undefined) headers.set("authorization", `Bearer ${options.token}`);
   if (options.ip) headers.set("x-forwarded-for", options.ip);
   if (options.body !== undefined) headers.set("content-type", "application/json");
   return new Request(`${ORIGIN}${path}`, {

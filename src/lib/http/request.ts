@@ -12,11 +12,25 @@ export function getClientIp(headers: Headers): string | null {
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+export function isReadOnlyMethod(method: string): boolean {
+  return SAFE_METHODS.has(method);
+}
+
+// Jeton de l'en-tête « Authorization: Bearer … » ; null s'il est absent.
+export function readBearerToken(headers: Headers): string | null {
+  const match = headers.get("authorization")?.match(/^Bearer(?:\s+(.*))?$/i);
+  return match ? (match[1] ?? "").trim() : null;
+}
+
 // Protection CSRF : une requête qui modifie des données doit venir de notre
 // propre site. Le navigateur ajoute l'en-tête Origin à toute requête POST ;
 // un autre site ne peut pas le falsifier. On le compare au domaine demandé.
+//
+// Une requête avec un jeton API est acceptée sans Origin : un script n'en
+// envoie pas, et le CSRF exploite le cookie ajouté tout seul par le navigateur.
+// Quand un jeton est présent, le cookie est ignoré (voir guards.ts).
 export function isSameOrigin(request: Request): boolean {
-  if (SAFE_METHODS.has(request.method)) return true;
+  if (isReadOnlyMethod(request.method) || readBearerToken(request.headers) !== null) return true;
   const origin = request.headers.get("origin");
   if (!origin) return false;
   const host =

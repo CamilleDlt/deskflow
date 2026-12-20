@@ -2,7 +2,7 @@
 // Les règles (validation, protections) viennent de src/domain/admin-input.ts.
 import { asc, count, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db";
-import { categories, sessions, slaPolicies, tickets, users } from "../db/schema";
+import { apiTokens, categories, sessions, slaPolicies, tickets, users } from "../db/schema";
 import { checkSelfUpdate, type NewUserInput, type SlaPolicyInput, type UserUpdate } from "../domain/admin-input";
 import { PRIORITIES } from "../domain/priorities";
 import { OPEN_STATUSES } from "../domain/queue";
@@ -46,7 +46,8 @@ export async function createUser(input: NewUserInput): Promise<ActionResult<Admi
   }
 }
 
-// Désactiver un compte ou changer son mot de passe le déconnecte partout.
+// Désactiver un compte ou changer son mot de passe le déconnecte partout et
+// révoque ses jetons API : plus aucun accès ouvert avant ne fonctionne.
 export async function updateUser(actorId: number, id: number, update: UserUpdate): Promise<ActionResult<AdminUser>> {
   const refusal = checkSelfUpdate(actorId, id, update);
   if (refusal) return { ok: false, status: 409, reason: refusal };
@@ -62,7 +63,10 @@ export async function updateUser(actorId: number, id: number, update: UserUpdate
           ? await tx.update(users).set(changes).where(eq(users.id, id)).returning(publicUser)
           : await tx.select(publicUser).from(users).where(eq(users.id, id));
       if (!user) return { ok: false, status: 404, reason: "Compte introuvable." } as const;
-      if (update.active === false || password) await tx.delete(sessions).where(eq(sessions.userId, id));
+      if (update.active === false || password) {
+        await tx.delete(sessions).where(eq(sessions.userId, id));
+        await tx.delete(apiTokens).where(eq(apiTokens.userId, id));
+      }
       return { ok: true, value: user } as const;
     });
   } catch (error) {
