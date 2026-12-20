@@ -16,7 +16,7 @@ export default function NotFound() {
       <p className="max-w-sm text-sm text-slate-500">
         Cette page n&apos;existe pas, ou vous n&apos;avez pas accès à ce ticket.
       </p>
-      <ButtonLink href="/tickets">Retour à mes tickets</ButtonLink>
+      <ButtonLink href="/">Retour à l&apos;accueil</ButtonLink>
     </main>
   );
 }

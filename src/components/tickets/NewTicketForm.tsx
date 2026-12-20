@@ -176,7 +176,7 @@ export function NewTicketForm({ categories, slaPolicies }: Props) {
         </form>
       </Card>
 
-      <aside className="flex flex-col gap-4">
+      <aside aria-label="Aide" className="flex flex-col gap-4">
         <section
           aria-live="polite"
           className="rounded-2xl bg-linear-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-500/25"

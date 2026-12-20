@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect(redirectTo);
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <main className="grid min-h-screen lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <section className="relative hidden flex-col items-center justify-center overflow-hidden bg-linear-to-br from-indigo-900 via-indigo-600 to-violet-600 p-10 text-white lg:flex">
         <div className="absolute top-10 left-10 flex items-center gap-2.5">
           <span className="flex size-10 items-center justify-center rounded-xl border border-white/25 bg-white/15">
@@ -33,9 +33,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
 
         <div className="max-w-md text-center">
-          <h1 className="font-display text-5xl leading-tight font-bold tracking-tight">
+          <p className="font-display text-5xl leading-tight font-bold tracking-tight">
             Le support interne, simple et suivi.
-          </h1>
+          </p>
           <p className="mt-5 text-base leading-relaxed text-indigo-100">
             Déclarez un incident en une minute, suivez son traitement et respectez les délais de
             résolution.
@@ -61,13 +61,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </span>
             <span className="font-display text-xl font-bold tracking-tight">DeskFlow</span>
           </div>
-          <h2 className="font-display text-3xl font-bold tracking-tight">Connexion</h2>
+          <h1 className="font-display text-3xl font-bold tracking-tight">Connexion</h1>
           <p className="mt-2 text-sm text-slate-500">
             Accédez à votre espace avec votre compte professionnel.
           </p>
           <LoginForm redirectTo={redirectTo} />
         </div>
       </section>
-    </div>
+    </main>
   );
 }

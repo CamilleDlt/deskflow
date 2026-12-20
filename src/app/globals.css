@@ -11,4 +11,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
   --color-page: #f5f6fa;
+  /* Gris des textes secondaires, un peu plus foncé que celui de Tailwind :
+     contraste d'au moins 4,5:1 (WCAG AA) sur bg-page et indigo-50. */
+  --color-slate-500: #586880;
 }

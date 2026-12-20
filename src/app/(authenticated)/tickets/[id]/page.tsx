@@ -132,7 +132,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
           </Card>
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside aria-label="Détails du ticket" className="flex flex-col gap-4">
           <SlaCard ticket={ticket} now={now} />
 
           <Card className="p-5">
@@ -145,7 +145,7 @@ export default async function TicketPage({ params }: PageProps<"/tickets/[id]">)
                 {ticket.assignee ? (
                   <PersonName person={ticket.assignee} />
                 ) : (
-                  <span className="text-slate-400">Non assigné</span>
+                  <span className="text-slate-500">Non assigné</span>
                 )}
               </Detail>
               <Detail label="Catégorie">{ticket.category}</Detail>

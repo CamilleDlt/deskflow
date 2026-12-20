@@ -135,7 +135,7 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/ticket
                     {t.assignee}
                   </span>
                 ) : (
-                  <span className="flex items-center gap-2 whitespace-nowrap text-slate-400">
+                  <span className="flex items-center gap-2 whitespace-nowrap text-slate-500">
                     <span aria-hidden="true" className="size-7 rounded-full border border-dashed border-slate-300" />
                     Non assigné
                   </span>

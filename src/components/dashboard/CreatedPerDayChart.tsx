@@ -34,7 +34,7 @@ export function CreatedPerDayChart({ days }: Props) {
           );
         })}
       </div>
-      <div className="mt-2 flex gap-2 text-center text-xs text-slate-400" aria-hidden="true">
+      <div className="mt-2 flex gap-2 text-center text-xs text-slate-500" aria-hidden="true">
         {days.map((d) => (
           <span key={d.day} className="flex-1">
             {Number(d.day.slice(8))}
